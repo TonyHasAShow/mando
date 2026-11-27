@@ -312,6 +312,80 @@ table.lv th{font-size:10.5px;letter-spacing:.16em;color:var(--ink-2);font-weight
 
 footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;color:var(--grey-2);text-transform:uppercase;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 
+/* ---------- v2: menu tabs ---------- */
+.tabs{display:flex;margin-top:var(--gap);border-bottom:2px solid var(--ink);gap:2px}
+.tab{border:0;background:transparent;padding:12px 18px 10px;min-height:46px;cursor:pointer;border-radius:6px 6px 0 0;
+  font-family:var(--f-mono);font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2)}
+.tab.on{background:var(--ink);color:#fff}
+.section-note{margin:12px 2px 0;font-size:14px;color:var(--ink-2);max-width:86ch}
+.keyticks{display:flex;gap:3px;margin:4px 0 2px;flex-wrap:wrap}
+.keyticks span{font-family:var(--f-mono);font-size:10.5px;font-weight:700;padding:2px 5px;border-radius:3px;background:#e3ddd1;color:#a39d90}
+.keyticks span.on{background:var(--orange);color:#fff}
+.keyticks span.new{background:var(--ink);color:#fff}
+.lvl.passed .keyticks span.on{background:var(--teal)}
+
+/* ---------- v2: answer display + big note keys ---------- */
+.answer-zone{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:var(--gap);align-items:stretch;margin-top:8px}
+.answer-zone.solo{grid-template-columns:minmax(0,1fr)}
+.answer-zone .fb{margin-top:0}
+.answer-display{
+  display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 18px;border-radius:6px;
+  border:2px solid var(--ink);background:#fff;
+  font-family:var(--f-display);font-size:32px;font-weight:700;letter-spacing:.04em;
+}
+.answer-display .ph{font-family:var(--f-mono);font-size:12px;font-weight:500;letter-spacing:.14em;color:var(--grey-2);text-transform:uppercase}
+.answer-display .caret{width:3px;height:30px;background:var(--teal);animation:blink 1.05s steps(1) infinite}
+.answer-display.locked{background:#f1eee7;border-color:var(--grey-2);color:var(--ink-2)}
+.answer-display.locked .caret{display:none}
+@keyframes blink{50%{opacity:0}}
+.keys.big{margin-top:12px;gap:8px}
+.keys.big .key{min-height:66px;font-size:26px}
+.keys.big .key.wide,.keys.big .key.enter{font-size:14px}
+.keys.disabled .key:not(.enter){opacity:.45}
+.shortcut{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;color:var(--grey-2);text-transform:uppercase}
+.tag-btn{background:transparent;border:1px solid #4d4a44;color:#8d877a;border-radius:3px;cursor:pointer;
+  font-family:var(--f-mono);font-size:9.5px;letter-spacing:.16em;padding:3px 7px;text-transform:uppercase}
+.tag-btn.on{color:var(--screen-line);border-color:#7d776b}
+.screen-tag{align-items:center}
+.screen-tag .row{gap:10px}
+
+/* ---------- v2: scale trainer ---------- */
+.choice-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.choice-grid.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.choice{
+  min-height:62px;border-radius:6px;cursor:pointer;background:linear-gradient(#fbfaf6,#e6e1d6);border:1px solid #bdb6a8;
+  font-family:var(--f-display);font-size:22px;font-weight:700;touch-action:manipulation;user-select:none;-webkit-user-select:none;
+}
+.choice small{display:block;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.14em;color:var(--ink-2);font-weight:500;text-transform:uppercase}
+.choice:active{transform:translateY(1px)}
+.choice.sel{background:var(--ink);color:#fff;border-color:var(--ink)}
+.choice.sel small{color:#bdb6a8}
+.choice.right{background:var(--teal);color:#fff;border-color:#166961}
+.choice.right small{color:#d8f0ed}
+.choice.wrongpick{background:var(--orange);color:#fff;border-color:#b84a1e}
+.choice:disabled{cursor:default}
+.choice.none{font-family:var(--f-mono);font-size:12px;letter-spacing:.12em}
+.lesson-title{margin-top:2px}
+.lesson-text{font-size:16px;max-width:76ch;margin:6px 0 0}
+.lesson-text p{margin:6px 0}
+.steps-strip{font-family:var(--f-mono);font-weight:700;letter-spacing:.1em;font-size:15px;margin:8px 0 2px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.steps-strip .n{font-family:var(--f-display);font-size:19px;color:var(--ink)}
+.steps-strip .w{color:var(--teal);font-size:12px}
+.steps-strip .h{color:var(--orange);font-size:12px}
+.sig-table{width:100%;max-width:560px;border-collapse:collapse;font-family:var(--f-mono);font-size:13px;margin-top:8px}
+.sig-table td,.sig-table th{padding:6px 8px;border-bottom:1px solid var(--panel-edge);text-align:left}
+.sig-table th{font-size:10.5px;letter-spacing:.16em;color:var(--ink-2);font-weight:600}
+.sig-table tr.new td{background:var(--teal-soft);font-weight:700}
+.bd-dot{fill:var(--teal);stroke:#35b3a9;stroke-width:2}
+.bd-dot.root{fill:var(--orange);stroke:#f3936b}
+.bd-dot.plain{fill:#d6d0c3;stroke:#f5f2eb}
+.bd-dot.active{stroke:#fff;stroke-width:3.5}
+.bd-dlabel{fill:#fff;font-family:var(--f-display);font-weight:700;pointer-events:none}
+.bd-dlabel.dark{fill:var(--ink)}
+.bd-step{font-family:var(--f-mono);font-weight:700;font-size:12px}
+.bd-step.w{fill:#45c2b7}
+.bd-step.h{fill:#f08356}
+
 /* ---------- responsive ---------- */
 @media (max-width:860px){
   .briefing{grid-template-columns:1fr}
@@ -346,6 +420,15 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;font-family:var(--f-mo
   .answer{min-height:50px;font-size:20px}
   .keys{gap:5px;margin-top:8px}
   .key{min-height:46px}
+  .answer-zone{grid-template-columns:minmax(0,1fr)}
+  .answer-display{min-height:54px;font-size:26px}
+  .keys.big{gap:6px}
+  .keys.big .key{min-height:56px;font-size:22px}
+  .choice{min-height:54px;font-size:19px}
+  .choice-grid.five{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tab{padding:10px 12px;font-size:11px;letter-spacing:.1em}
+  .lesson-text{font-size:15px}
+  .shortcut{display:none}
 }
 </style>
 </head>
@@ -383,19 +466,30 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;font-family:var(--f-mo
     <div>
       <div class="label">Mission briefing</div>
       <h1 class="h1">Learn the neck, one sector at a time</h1>
-      <p class="muted">Each level starts with a <b>training</b> run that walks you through every position and plays the note three times. Then a <b>20-question quiz</b>: a circle marks a string and fret, you type the note. Score 90% to unlock the next level.</p>
+      <p class="muted">Each level starts with a <b>training</b> run that walks you through every position and plays the note three times. Then a <b>20-question quiz</b>: a circle marks a string and fret, you tap the note. Score 90% to unlock the next level. The <b>Major scales</b> tab teaches keys the same way.</p>
     </div>
     <div>
       <div class="label">How to answer</div>
       <div class="howto">
-        <span class="k">A</span><span>Natural notes: one name.</span>
-        <span class="k">C# Db</span><span>Sharps / flats: <b>both</b> names, any order.</span>
-        <span class="k">c sharp d flat</span><span>Words, <span class="mono">#</span>/<span class="mono">b</span> or <span class="mono">♯</span>/<span class="mono">♭</span> all work.</span>
+        <span class="k">A</span><span>Natural notes: tap one letter.</span>
+        <span class="k">C ♯ D ♭</span><span>Sharps / flats: <b>both</b> names, any order.</span>
+        <span class="k">Keyboard</span><span>A–G, <span class="mono">#</span> or <span class="mono">S</span> = sharp, <span class="mono">B</span> right after a letter = flat.</span>
         <span class="k">Enter ⏎</span><span>Submit, or skip the pause after an answer.</span>
       </div>
     </div>
   </div>
-  <div class="levels" id="levelGrid"></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" data-tab="notes" role="tab">Fretboard notes</button>
+    <button class="tab" data-tab="scales" role="tab">Major scales</button>
+  </div>
+  <div id="tab-notes">
+    <p class="section-note">New here? Start with <b>Natural notes</b>: it maps A–G across the whole neck, which makes the sharps and flats easy to find later. It's always open.</p>
+    <div class="levels" id="levelGrid"></div>
+  </div>
+  <div id="tab-scales" hidden>
+    <p class="section-note">Start with the formula lesson, then learn one key per level in circle-of-fifths order: C, G, D, A, E, then F, B♭, E♭. Quizzes mix naming the key, its sharps/flats, and a missing note. The last two levels hide the root, then the note names.</p>
+    <div class="levels" id="scaleGrid"></div>
+  </div>
 </section>
 
 <!-- ================================================================
@@ -414,7 +508,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;font-family:var(--f-mo
     <div class="progress"><i id="trProg"></i></div>
 
     <div class="screen">
-      <div class="screen-tag"><span>Fretboard display</span><span>Mode: training</span></div>
+      <div class="screen-tag"><span>Fretboard display</span><span class="row"><button class="tag-btn" data-toggle="names" title="Show or hide the open-string names">Names</button><span>Mode: training</span></span></div>
       <svg class="board" id="trBoard" aria-label="Mandolin fretboard"></svg>
     </div>
 
@@ -458,7 +552,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;font-family:var(--f-mo
     <p class="muted" style="margin:8px 0 0">Name the note in your head before it's revealed. Tap the fretboard to reveal early.</p>
     <div class="countdown"><i id="flBar"></i></div>
     <div class="screen">
-      <div class="screen-tag"><span>Fretboard display</span><span>Mode: flash</span></div>
+      <div class="screen-tag"><span>Fretboard display</span><span class="row"><button class="tag-btn" data-toggle="names" title="Show or hide the open-string names">Names</button><span>Mode: flash</span></span></div>
       <svg class="board" id="flBoard" aria-label="Mandolin fretboard"></svg>
     </div>
     <div class="readout">
@@ -491,31 +585,19 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;font-family:var(--f-mo
     <div class="leds" id="qzLeds"></div>
 
     <div class="screen">
-      <div class="screen-tag"><span>Fretboard display</span><span>Mode: query</span></div>
+      <div class="screen-tag"><span>Fretboard display</span><span class="row"><button class="tag-btn" data-toggle="names" title="Show or hide the open-string names">Names</button><span>Mode: query</span></span></div>
       <svg class="board" id="qzBoard" aria-label="Mandolin fretboard"></svg>
     </div>
 
-    <div class="quiz-grid">
-      <div>
-        <div class="label quiz-label">Identify the marked note</div>
-        <div class="kv" id="qzPos" style="margin-top:4px"></div>
-        <form class="answer-row" id="qzForm" autocomplete="off">
-          <input class="answer" id="qzInput" type="text" placeholder="e.g. A  or  C# Db"
-                 autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-label="Note name">
-          <button class="btn primary" id="qzSubmit" type="submit">Enter</button>
-        </form>
-        <div class="fb" id="qzFb"><span class="led big" id="qzFbLed"></span><span id="qzFbText">Awaiting input.</span></div>
-      </div>
-      <div>
-        <div class="label quiz-label">Note keys</div>
-        <div class="keys" id="qzKeys">
-          <button class="key" data-k="C">C</button><button class="key" data-k="D">D</button><button class="key" data-k="E">E</button><button class="key" data-k="F">F</button><button class="key" data-k="G">G</button><button class="key" data-k="A">A</button><button class="key" data-k="B">B</button>
-          <button class="key acc" data-k="#">♯</button><button class="key acc" data-k="b">♭</button><button class="key wide" data-k="del">⌫ Del</button><button class="key enter" data-k="enter">Enter ⏎</button>
-        </div>
-        <div class="row" style="margin-top:12px;justify-content:flex-end">
-          <button class="btn small" id="qzQuit">Abort quiz</button>
-        </div>
-      </div>
+    <div class="kv" id="qzPos"></div>
+    <div class="answer-zone">
+      <div class="answer-display" id="qzAnswer" aria-live="polite"></div>
+      <div class="fb" id="qzFb"><span class="led big" id="qzFbLed"></span><span id="qzFbText">Awaiting input.</span></div>
+    </div>
+    <div class="keys big" id="qzKeys"></div>
+    <div class="spread" style="margin-top:12px">
+      <span class="shortcut">Keyboard: A–G · # or S = sharp · B after a letter = flat · Backspace · Enter</span>
+      <button class="btn small" id="qzQuit">Abort quiz</button>
     </div>
   </div>
 </section>
@@ -537,7 +619,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;font-family:var(--f-mo
     </div>
     <div id="rsMissedWrap">
       <div class="rule"></div>
-      <div class="label">Positions to review</div>
+      <div class="label" id="rsMissedLabel">Positions to review</div>
       <div class="chips" id="rsMissed"></div>
     </div>
     <div class="actions">
@@ -576,6 +658,16 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;font-family:var(--f-mo
     <div class="bars" id="stNotes"></div>
   </div>
   <div class="panel">
+    <div class="spread">
+      <div class="label">Major scales · accuracy by key</div>
+      <div class="kv" id="stScaleSum"></div>
+    </div>
+    <div class="bars" id="stKeys" style="grid-template-columns:repeat(8,1fr)"></div>
+    <div class="rule"></div>
+    <div class="label">By question type</div>
+    <table class="lv" id="stTypes" style="margin-top:6px"></table>
+  </div>
+  <div class="panel">
     <div class="label">Level log</div>
     <table class="lv" id="stLevels" style="margin-top:6px"></table>
     <div class="rule"></div>
@@ -610,6 +702,12 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;font-family:var(--f-mo
       </div>
     </div>
     <div class="set-row">
+      <div><div class="h2">Open-string names</div><div class="desc">Show or hide G · D · A · E beside the nut. Also on every fretboard's "Names" switch.</div></div>
+      <div class="seg" data-setting="showNames">
+        <button data-v="true">Show</button><button data-v="false">Hide</button>
+      </div>
+    </div>
+    <div class="set-row">
       <div><div class="h2">Neck layout</div><div class="desc">Auto turns the neck vertical on narrow portrait screens.</div></div>
       <div class="seg" data-setting="layout">
         <button data-v="auto">Auto</button><button data-v="horizontal">Horizontal</button><button data-v="vertical">Vertical</button>
@@ -618,6 +716,84 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;font-family:var(--f-mo
     <div class="set-row">
       <div><div class="h2">Sound check</div><div class="desc">Plays open G, then a G major strum. On iPhone, the ringer switch must be on to hear web audio.</div></div>
       <div><button class="btn dark" id="setTest">♪ Test sound</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     VIEW: LESSON (multi-note maps: natural notes, scale lessons)
+     ================================================================ -->
+<section class="view" id="view-lesson">
+  <div class="panel">
+    <div class="stage-head">
+      <div>
+        <div class="label" id="lsCode"></div>
+        <div class="h1" id="lsName"></div>
+      </div>
+      <div class="mono label">Step <b id="lsStep" style="color:var(--ink)"></b></div>
+    </div>
+    <div class="progress"><i id="lsProg"></i></div>
+    <div class="screen">
+      <div class="screen-tag"><span>Fretboard display</span><span class="row"><button class="tag-btn" data-toggle="names" title="Show or hide the open-string names">Names</button><span>Mode: lesson</span></span></div>
+      <svg class="board" id="lsBoard" aria-label="Mandolin fretboard"></svg>
+    </div>
+    <div class="h2 lesson-title" id="lsTitle"></div>
+    <div class="lesson-text" id="lsText"></div>
+    <div class="actions">
+      <button class="btn" id="lsPrev">◂ Prev</button>
+      <button class="btn dark" id="lsPlay">♪ Play</button>
+      <button class="btn teal grow" id="lsNext">Next ▸</button>
+    </div>
+    <div class="rule"></div>
+    <div class="spread">
+      <span class="label" id="lsDoneMsg"></span>
+      <div class="row">
+        <button class="btn small" id="lsMenu">Levels</button>
+        <button class="btn small primary" id="lsGo">Start quiz ▸</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     VIEW: SCALE QUIZ
+     ================================================================ -->
+<section class="view" id="view-squiz">
+  <div class="panel">
+    <div class="stage-head">
+      <div>
+        <div class="label" id="sqCode"></div>
+        <div class="h1" id="sqName"></div>
+      </div>
+      <div class="kv">
+        <span>Question <b id="sqCount"></b></span>
+        <span>Correct <b id="sqScore"></b></span>
+      </div>
+    </div>
+    <div class="leds" id="sqLeds"></div>
+    <div class="screen">
+      <div class="screen-tag"><span>Fretboard display</span><span class="row"><button class="tag-btn" data-toggle="names" title="Show or hide the open-string names">Names</button><span>Mode: scale</span></span></div>
+      <svg class="board" id="sqBoard" aria-label="Mandolin fretboard"></svg>
+    </div>
+    <div class="spread">
+      <div>
+        <div class="label" id="sqType"></div>
+        <div class="h2" id="sqPrompt" style="margin-top:3px;text-transform:none;letter-spacing:.02em;font-size:19px"></div>
+      </div>
+      <button class="btn small dark" id="sqReplay">♪ Replay</button>
+    </div>
+    <div class="answer-zone" id="sqZone">
+      <div class="answer-display" id="sqAnswer" aria-live="polite"></div>
+      <div class="fb" id="sqFb"><span class="led big" id="sqFbLed"></span><span id="sqFbText"></span></div>
+    </div>
+    <div class="choice-grid" id="sqChoices"></div>
+    <div class="keys big" id="sqKeys"></div>
+    <div class="spread" style="margin-top:12px">
+      <span class="shortcut" id="sqShortcut"></span>
+      <div class="row">
+        <button class="btn small" id="sqQuit">Abort quiz</button>
+        <button class="btn small primary" id="sqSubmit">Enter ⏎</button>
+      </div>
     </div>
   </div>
 </section>
@@ -799,7 +975,9 @@ function defaultState() {
     best: {},             // levelId → best %
     passed: {},           // levelId → true
     pos: {},              // "s-f" → { c: correct, t: total }
-    settings: { muted: false, volume: 70, view: "player", lefty: false, layout: "auto" },
+    settings: { muted: false, volume: 70, view: "player", lefty: false, layout: "auto", showNames: true, menuTab: "notes" },
+    // major-scale track
+    scale: { unlocked: 0, passed: {}, best: {}, keys: {}, types: {} },
   };
 }
 function loadState() {
@@ -814,6 +992,7 @@ function loadState() {
         passed: { ...(s.passed || {}) },
         pos: { ...(s.pos || {}) },
         settings: { ...d.settings, ...(s.settings || {}) },
+        scale: { ...d.scale, ...(s.scale || {}) },
       };
     }
   } catch (e) { /* ignore corrupt or blocked storage */ }
@@ -1092,7 +1271,8 @@ function renderBoard(svg, opt = {}) {
   for (let s = 0; s < 4; s++) {
     const c = g.course(s);
     for (const o of [-gap / 2, gap / 2]) line(g.A0 + 8, c + o, g.end, c + o, { class: "bd-str", "stroke-width": widths[s] });
-    text(g.A0 / 2, c, STRINGS[s].name, { class: "bd-sname" + (t && t.s === s ? " on" : "") });
+    if (state.settings.showNames !== false)
+      text(g.A0 / 2, c, STRINGS[s].name, { class: "bd-sname" + (t && t.s === s ? " on" : "") });
   }
 
   // fret numbers
@@ -1109,6 +1289,35 @@ function renderBoard(svg, opt = {}) {
         tx.setAttribute("paint-order", "stroke");
         tx.setAttribute("stroke", "rgba(0,0,0,.45)");
         tx.setAttribute("stroke-width", "2.5");
+      }
+    }
+  }
+
+  // multi-note markers (scales, natural-note maps)
+  //   marker: {s, f, label?, tone?: "root"|"plain"|"", active?, missing?}
+  //   step:   {s, f1, f2, text: "W"|"H"} drawn between two frets on a string
+  if (opt.steps) {
+    for (const st of opt.steps) {
+      const a = (g.fc(st.f1) + g.fc(st.f2)) / 2;
+      const c = g.course(st.s) - g.sp * 0.36;
+      text(a, c, st.text, { class: "bd-step " + st.text.toLowerCase() });
+    }
+  }
+  if (opt.markers) {
+    const base = Math.min(g.v ? 19 : 16, g.sp * 0.42);
+    for (const m of opt.markers) {
+      const a = g.fc(m.f), c = g.course(m.s);
+      const r = Math.min(base, g.zw(m.f) * 0.47) * (m.active ? 1.2 : 1);
+      if (m.missing) {
+        circle(a, c, r, { class: "bd-pulse" });
+        circle(a, c, r, { class: "bd-target" });
+        text(a, c + 0.5, "?", { class: "bd-q", "font-size": r * 1.1 });
+        continue;
+      }
+      circle(a, c, r, { class: "bd-dot " + (m.tone || "") + (m.active ? " active" : "") });
+      if (m.label) {
+        const lbl = m.label.length > 1 ? m.label : m.label;
+        text(a, c + 0.5, lbl, { class: "bd-dlabel" + (m.tone === "plain" ? " dark" : ""), "font-size": r * (m.label.length > 1 ? 0.8 : 1.02) });
       }
     }
   }
@@ -1149,10 +1358,11 @@ function heatColor(acc) {
    ===================================================================== */
 const $ = (id) => document.getElementById(id);
 let currentView = "menu";
-const timers = { flash: [], quiz: null };
+const timers = { flash: [], quiz: null, seq: [] };
 
 function clearRunning() {
   timers.flash.forEach(clearTimeout); timers.flash = [];
+  timers.seq.forEach(clearTimeout); timers.seq = [];
   if (timers.quiz) { clearTimeout(timers.quiz); timers.quiz = null; }
   Sound.stopAll();
 }
@@ -1163,58 +1373,121 @@ function show(view) {
   $("navLevels").classList.toggle("active", view === "menu");
   $("navStats").classList.toggle("active", view === "stats");
   $("navSetup").classList.toggle("active", view === "settings");
+  updateTagButtons();
   window.scrollTo(0, 0);
+}
+
+/** Play notes one after another; onStep(i) fires as each sounds (−1 when done). */
+function playSeq(midis, gap, onStep) {
+  timers.seq.forEach(clearTimeout); timers.seq = [];
+  Sound.stopAll();
+  midis.forEach((m, i) => {
+    Sound.pluck(m, i * gap, 0.78);
+    if (onStep) timers.seq.push(setTimeout(() => onStep(i), i * gap * 1000 + 40));
+  });
+  if (onStep) timers.seq.push(setTimeout(() => onStep(-1), midis.length * gap * 1000 + 300));
+}
+
+/** Sync every fretboard's "Names" switch with the setting. */
+function updateTagButtons() {
+  const on = state.settings.showNames !== false;
+  document.querySelectorAll('[data-toggle="names"]').forEach((b) => {
+    b.classList.toggle("on", on);
+    b.textContent = on ? "Names: on" : "Names: off";
+  });
 }
 const isTouch = () => window.matchMedia("(pointer: coarse)").matches;
 
 /* =====================================================================
-   6a. MENU
+   6a. MENU  (two tabs: fretboard notes · major scales)
    ===================================================================== */
+const pad2 = (n) => String(n).padStart(2, "0");
+
+function fretTicks(frets) {
+  return `<div class="ticks">${[...Array(MAX_FRET + 1).keys()].map((f) => `<i class="${frets.includes(f) ? "on" : ""}"></i>`).join("")}</div>
+    <div class="ticks-legend"><span>0</span><span>5</span><span>10</span><span>15</span></div>`;
+}
+function keyTicks(keys, newKey) {
+  return `<div class="keyticks">${KEY_ORDER.map((k) => `<span class="${k === newKey ? "new" : keys.includes(k) ? "on" : ""}">${pretty(k)}</span>`).join("")}</div>`;
+}
+
+/** One level card. actions: [{label, cls, fn}] */
+function levelCard(o) {
+  const card = document.createElement("div");
+  card.className = "panel lvl" + (o.locked ? " locked" : "") + (o.passed ? " passed" : "") + (o.special ? " special" : "");
+  card.innerHTML = `
+    <div class="lvl-top"><span class="lvl-num">${o.num}</span>
+      <span class="led ${o.led !== undefined ? o.led : o.locked ? "" : o.passed ? "ok" : "on"}"></span></div>
+    <div class="lvl-code">${o.code}</div>
+    <div class="lvl-name">${o.name}</div>
+    ${o.ticks || ""}
+    <div class="lvl-best">${o.status}</div>
+    <div class="lvl-actions"></div>
+    <div class="lock-note">${o.lockNote || ""}</div>`;
+  const box = card.querySelector(".lvl-actions");
+  for (const a of o.actions) {
+    const b = document.createElement("button");
+    b.className = "btn " + (a.cls || "");
+    b.textContent = a.label;
+    b.onclick = a.fn;
+    box.appendChild(b);
+  }
+  return card;
+}
+const bestText = (passed, best) => (passed ? "PASSED · " : "") + "BEST " + (best !== undefined ? best + "%" : "—");
+
 function renderMenu() {
+  const tab = state.settings.menuTab === "scales" ? "scales" : "notes";
+  document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+  $("tab-notes").hidden = tab !== "notes";
+  $("tab-scales").hidden = tab !== "scales";
+
+  // --- fretboard notes ---
   const grid = $("levelGrid");
   grid.innerHTML = "";
+  grid.appendChild(levelCard({
+    num: "N", code: NATURAL.code, name: NATURAL.name, ticks: fretTicks([0, 2, 3, 5, 7, 8, 10, 12, 14, 15]),
+    passed: !!state.passed.N, status: bestText(!!state.passed.N, state.best.N) + " · ALWAYS OPEN",
+    actions: [{ label: "Train", cls: "teal", fn: startNaturalLesson }, { label: "Quiz", fn: () => startQuiz("N") }],
+  }));
   for (const L of LEVELS) {
-    const locked = L.id > state.unlocked;
-    const passed = !!state.passed[L.id];
-    const card = document.createElement("div");
-    card.className = "panel lvl" + (locked ? " locked" : "") + (passed ? " passed" : "");
-    const ticks = [...Array(MAX_FRET + 1).keys()].map((f) => `<i class="${L.frets.includes(f) ? "on" : ""}"></i>`).join("");
-    const best = state.best[L.id];
-    card.innerHTML = `
-      <div class="lvl-top"><span class="lvl-num">${String(L.id).padStart(2, "0")}</span>
-        <span class="led ${locked ? "" : passed ? "ok" : "on"}" title="${locked ? "Locked" : passed ? "Passed" : "Available"}"></span></div>
-      <div class="lvl-code">${L.code}</div>
-      <div class="lvl-name">${L.name}</div>
-      <div class="ticks">${ticks}</div>
-      <div class="ticks-legend"><span>0</span><span>5</span><span>10</span><span>15</span></div>
-      <div class="lvl-best">${passed ? "PASSED · " : ""}BEST ${best !== undefined ? best + "%" : "—"}</div>
-      <div class="lvl-actions">
-        <button class="btn teal" data-act="train">Train</button>
-        <button class="btn" data-act="quiz">Quiz</button>
-      </div>
-      <div class="lock-note">LOCKED · score 90% on level ${String(L.id - 1).padStart(2, "0")}</div>`;
-    card.querySelector('[data-act="train"]').onclick = () => startTraining(L.id);
-    card.querySelector('[data-act="quiz"]').onclick = () => startQuiz(L.id);
-    grid.appendChild(card);
+    grid.appendChild(levelCard({
+      num: pad2(L.id), code: L.code, name: L.name, ticks: fretTicks(L.frets),
+      locked: L.id > state.unlocked, passed: !!state.passed[L.id], status: bestText(!!state.passed[L.id], state.best[L.id]),
+      lockNote: `LOCKED · score 90% on level ${pad2(L.id - 1)}`,
+      actions: [{ label: "Train", cls: "teal", fn: () => startTraining(L.id) }, { label: "Quiz", fn: () => startQuiz(L.id) }],
+    }));
   }
-  // Review card
-  const rv = document.createElement("div");
-  rv.className = "panel lvl special";
-  const reviewFrets = reviewPositions().map((p) => p.f);
-  const ticks = [...Array(MAX_FRET + 1).keys()].map((f) => `<i class="${reviewFrets.includes(f) ? "on" : ""}"></i>`).join("");
-  rv.innerHTML = `
-    <div class="lvl-top"><span class="lvl-num">RV</span><span class="led amber"></span></div>
-    <div class="lvl-code">REVIEW MODE</div>
-    <div class="lvl-name">All unlocked positions</div>
-    <div class="ticks">${ticks}</div>
-    <div class="ticks-legend"><span>0</span><span>5</span><span>10</span><span>15</span></div>
-    <div class="lvl-best">WEAK SPOTS COME UP MORE OFTEN</div>
-    <div class="lvl-actions"><button class="btn primary" data-act="review">Start review</button><button class="btn dark" data-act="stats">Stats</button></div>`;
-  rv.querySelector('[data-act="review"]').onclick = () => startQuiz("review");
-  rv.querySelector('[data-act="stats"]').onclick = openStats;
-  grid.appendChild(rv);
+  grid.appendChild(levelCard({
+    num: "RV", code: "REVIEW MODE", name: "All unlocked positions", special: true, led: "amber",
+    ticks: fretTicks(reviewPositions().map((p) => p.f)), status: "WEAK SPOTS COME UP MORE OFTEN",
+    actions: [{ label: "Start review", cls: "primary", fn: () => startQuiz("review") }, { label: "Stats", cls: "dark", fn: openStats }],
+  }));
+
+  // --- major scales ---
+  const sg = $("scaleGrid");
+  sg.innerHTML = "";
+  SCALE_LEVELS.forEach((lv, i) => {
+    const passed = !!state.scale.passed[lv.id];
+    const actions = lv.kind === "lesson"
+      ? [{ label: passed ? "Review lesson" : "Start lesson", cls: "teal", fn: () => startScaleTraining(i) }]
+      : [{ label: lv.kind === "keys" ? "Train" : "Briefing", cls: "teal", fn: () => startScaleTraining(i) },
+         { label: "Quiz", fn: () => startScaleQuiz(i) }];
+    sg.appendChild(levelCard({
+      num: lv.kind === "lesson" ? "S0" : pad2(i), code: lv.code, name: lv.name,
+      ticks: lv.kind === "lesson" ? `<div class="muted" style="font-size:13.5px;margin:4px 0">Whole &amp; half steps · W-W-H-W-W-W-H · the mandolin shape · circle of fifths</div>` : keyTicks(lv.keys, lv.newKey),
+      locked: i > state.scale.unlocked, passed,
+      status: lv.kind === "lesson" ? (passed ? "COMPLETE" : "START HERE") : bestText(passed, state.scale.best[lv.id]),
+      lockNote: i === 0 ? "" : i === 1 ? "LOCKED · finish the formula lesson" : `LOCKED · score 90% on ${SCALE_LEVELS[i - 1].name}`,
+      actions,
+    }));
+  });
 }
-function openMenu() { show("menu"); renderMenu(); }
+function openMenu(tab) {
+  if (tab === "notes" || tab === "scales") { state.settings.menuTab = tab; saveState(); }
+  show("menu");
+  renderMenu();
+}
 
 /* =====================================================================
    6b. TRAINING
@@ -1325,26 +1598,100 @@ function flashTogglePause() {
 }
 
 /* =====================================================================
-   7a. QUIZ
+   7a. NOTE KEYPAD (shared by the note quiz and the scale quiz)
+   The answer is built as tokens, e.g. [{l:"C",a:"#"},{l:"D",a:"b"}].
+   Physical keyboard: A–G, # or S = sharp, "-" = flat, and B straight
+   after a letter = flat (Space first to enter the note B instead).
+   ===================================================================== */
+const KEYS_HTML =
+  ["C", "D", "E", "F", "G", "A", "B"].map((k) => `<button class="key" data-k="${k}" tabindex="-1">${k}</button>`).join("") +
+  `<button class="key acc" data-k="#" tabindex="-1" aria-label="sharp">♯</button>` +
+  `<button class="key acc" data-k="b" tabindex="-1" aria-label="flat">♭</button>` +
+  `<button class="key wide" data-k="del" tabindex="-1">⌫ Del</button>` +
+  `<button class="key enter" data-k="enter" tabindex="-1">Enter ⏎</button>`;
+
+class NotePad {
+  constructor(display, keys, onEnter) {
+    this.display = display; this.keys = keys; this.onEnter = onEnter;
+    this.toks = []; this.locked = false; this.spaceNext = false;
+    keys.innerHTML = KEYS_HTML;
+    // keep focus (and the phone keyboard) away from the keys
+    const keep = (e) => { if (e.target.closest(".key")) e.preventDefault(); };
+    keys.addEventListener("pointerdown", keep);
+    keys.addEventListener("mousedown", keep);
+    keys.addEventListener("click", (e) => { const k = e.target.closest(".key"); if (k) this.press(k.dataset.k); });
+    this.render();
+  }
+  press(k) {
+    if (k === "enter") { this.onEnter(); return; }
+    if (this.locked) return;
+    const last = this.toks[this.toks.length - 1];
+    if (k === "del") { if (!last) return; if (last.a) last.a = ""; else this.toks.pop(); }
+    else if (/^[A-G]$/.test(k)) { if (this.toks.length < 3) this.toks.push({ l: k, a: "" }); }
+    else if (k === "#" || k === "b") { if (last) last.a = k; }
+    this.spaceNext = false;
+    this.render();
+  }
+  /** Physical keyboard; returns true if the key was used. */
+  handleKey(e) {
+    const k = e.key;
+    if (k === "Enter") { this.press("enter"); return true; }
+    if (k === "Backspace" || k === "Delete") { this.press("del"); return true; }
+    if (k === "#" || k === "s" || k === "S") { this.press("#"); return true; }
+    if (k === "-") { this.press("b"); return true; }
+    if (k === " ") { this.spaceNext = true; return true; }
+    if (k === "b" || k === "B") {
+      const last = this.toks[this.toks.length - 1];
+      this.press(last && !last.a && !this.spaceNext ? "b" : "B");
+      return true;
+    }
+    const L = k.length === 1 ? k.toUpperCase() : "";
+    if (/^[A-G]$/.test(L)) { this.press(L); return true; }
+    return false;
+  }
+  text() { return this.toks.map((t) => t.l + t.a).join(" "); }
+  clear() { this.toks = []; this.spaceNext = false; this.render(); }
+  setLocked(v) { this.locked = v; this.display.classList.toggle("locked", v); this.keys.classList.toggle("disabled", v); }
+  render() {
+    this.display.innerHTML = this.toks.length
+      ? this.toks.map((t) => pretty(t.l + t.a)).join("&nbsp; ") + '<span class="caret"></span>'
+      : '<span class="caret"></span><span class="ph">Tap the note keys</span>';
+  }
+}
+let notePad, scalePad;
+
+/* =====================================================================
+   7b. NOTE QUIZ (levels, natural notes, review)
    ===================================================================== */
 const QUIZ_LEN = 20, PASS_PCT = 90;
 const quiz = { mode: "level", level: null, list: [], i: 0, correct: 0, results: [], lastKey: null, miss: {}, asked: {}, cur: null, locked: false };
 
+const NATURAL = { id: "N", code: "NATURAL NOTES", name: "A–G across the neck" };
+const isNatural = (s, f) => PC_NAMES[pcOf(s, f)].length === 1;
+function naturalPositions() {
+  return positionsFor([...Array(MAX_FRET + 1).keys()]).filter((p) => isNatural(p.s, p.f));
+}
 function reviewPositions() {
   const frets = new Set();
   LEVELS.filter((L) => L.id <= state.unlocked).forEach((L) => L.frets.forEach((f) => frets.add(f)));
   return positionsFor([...frets].sort((a, b) => a - b));
 }
+function quizTitles() {
+  if (quiz.mode === "review") return { code: "Review mode", name: "All unlocked positions" };
+  if (quiz.mode === "natural") return { code: "Natural notes", name: NATURAL.name };
+  return { code: "Level " + pad2(quiz.level.id) + " · " + quiz.level.code, name: quiz.level.name };
+}
 
+/** which: a level id, "N" (natural notes) or "review" */
 function startQuiz(which) {
-  const review = which === "review";
-  quiz.mode = review ? "review" : "level";
-  quiz.level = review ? null : levelById(which);
-  quiz.list = review ? reviewPositions() : positionsFor(quiz.level.frets);
+  quiz.mode = which === "review" ? "review" : which === "N" ? "natural" : "level";
+  quiz.level = quiz.mode === "level" ? levelById(which) : null;
+  quiz.list = quiz.mode === "review" ? reviewPositions() : quiz.mode === "natural" ? naturalPositions() : positionsFor(quiz.level.frets);
   quiz.i = 0; quiz.correct = 0; quiz.results = []; quiz.lastKey = null; quiz.miss = {}; quiz.asked = {};
   show("quiz");
-  $("qzCode").textContent = review ? "Review mode" : "Level " + String(quiz.level.id).padStart(2, "0") + " · " + quiz.level.code;
-  $("qzName").textContent = review ? "All unlocked positions" : quiz.level.name;
+  const t = quizTitles();
+  $("qzCode").textContent = t.code;
+  $("qzName").textContent = t.name;
   $("qzLeds").innerHTML = Array.from({ length: QUIZ_LEN }, () => '<span class="led"></span>').join("");
   nextQuestion();
 }
@@ -1376,38 +1723,33 @@ function nextQuestion() {
   quiz.cur = p; quiz.lastKey = p.key; quiz.asked[p.key] = true; quiz.locked = false;
   renderBoard($("qzBoard"), { target: p, tone: "orange", label: "?" });
   $("qzPos").innerHTML = `<span>String <b>${STRINGS[p.s].name}</b></span><span>Fret <b>${p.f}</b></span>`;
-  $("qzCount").textContent = `${String(quiz.i + 1).padStart(2, "0")}/${QUIZ_LEN}`;
+  $("qzCount").textContent = `${pad2(quiz.i + 1)}/${QUIZ_LEN}`;
   $("qzScore").textContent = String(quiz.correct);
   const leds = $("qzLeds").children;
   for (let k = 0; k < leds.length; k++) leds[k].classList.toggle("cur", k === quiz.i);
-  const inp = $("qzInput");
-  inp.disabled = false; inp.value = "";
-  setFb("", "Awaiting input.", "");
-  if (!isTouch()) inp.focus();
+  notePad.clear(); notePad.setLocked(false);
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  setFb("qz", "", "Awaiting input.", quiz.mode === "natural" ? "Natural notes only: one letter" : "");
 }
 
-function setFb(kind, main, sub) {
-  const fb = $("qzFb");
-  fb.className = "fb" + (kind ? " " + kind : "");
-  $("qzFbLed").className = "led big" + (kind === "ok" ? " ok" : kind === "bad" ? " on" : kind === "warn" ? " amber" : "");
-  $("qzFbText").innerHTML = `<b>${main}</b>${sub ? `<span class="fb-sub">${sub}</span>` : ""}`;
+/** Feedback panel: prefix "qz" or "sq"; kind "", "ok", "bad", "warn". */
+function setFb(prefix, kind, main, sub) {
+  $(prefix + "Fb").className = "fb" + (kind ? " " + kind : "");
+  $(prefix + "FbLed").className = "led big" + (kind === "ok" ? " ok" : kind === "bad" ? " on" : kind === "warn" ? " amber" : "");
+  $(prefix + "FbText").innerHTML = `<b>${main}</b>${sub ? `<span class="fb-sub">${sub}</span>` : ""}`;
 }
 
 function submitAnswer() {
   if (currentView !== "quiz") return;
   if (quiz.locked) { quiz.i++; nextQuestion(); return; } // Enter skips the pause
-  const raw = $("qzInput").value.trim();
+  const raw = notePad.text();
+  if (!raw) { setFb("qz", "warn", "Tap a note first", "Natural note → one letter · sharp/flat → both names, e.g. F ♯ G ♭"); return; }
   const tokens = parseAnswer(raw);
-  if (!tokens) {
-    setFb("warn", raw ? "Not a note name" : "Type a note", "Use letters A–G with # or b, e.g. F  or  F# Gb");
-    return;
-  }
   const p = quiz.cur;
   const pc = pcOf(p.s, p.f);
   const verdict = judge(tokens, pc);
   const ok = verdict === "correct";
 
-  // record stats
   const st = state.pos[p.key] || (state.pos[p.key] = { c: 0, t: 0 });
   st.t++; if (ok) st.c++;
   saveState();
@@ -1417,81 +1759,660 @@ function submitAnswer() {
   $("qzLeds").children[quiz.i].classList.add(ok ? "ok" : "on");
   $("qzScore").textContent = String(quiz.correct);
   quiz.locked = true;
-  $("qzInput").disabled = true;
+  notePad.setLocked(true);
 
   renderBoard($("qzBoard"), { target: p, tone: ok ? "teal" : "orange", label: pc });
   const shown = [...tokens].map(pretty).join(" ");
   if (ok) {
-    setFb("ok", "Correct · " + noteName(pc), `${STRINGS[p.s].name} string, fret ${p.f} · ${pitchName(midiOf(p.s, p.f))} major chord`);
+    setFb("qz", "ok", "Correct · " + noteName(pc), `${STRINGS[p.s].name} string, fret ${p.f} · ${pitchName(midiOf(p.s, p.f))} major chord`);
     Sound.chord(midiOf(p.s, p.f));
   } else if (verdict === "partial") {
-    setFb("bad", "Half right · " + noteName(pc), "Sharp/flat notes need both names, e.g. " + PC_NAMES[pc].join(" "));
+    setFb("qz", "bad", "Half right · " + noteName(pc), "Sharp/flat notes need both names: " + PC_NAMES[pc].map(pretty).join(" and "));
     Sound.wrong();
   } else {
-    setFb("bad", "Incorrect · it's " + noteName(pc), `You entered ${shown}. Press Enter to continue.`);
+    setFb("qz", "bad", "Incorrect · it's " + noteName(pc), `You entered ${shown}. Press Enter to continue.`);
     Sound.wrong();
   }
   timers.quiz = setTimeout(() => { quiz.i++; nextQuestion(); }, ok ? 1400 : 2800);
 }
 
-/** On-screen note keys build the answer: letters start a new name, ♯/♭ attach to the last letter. */
-function keyPress(k) {
-  if (k === "enter") return submitAnswer();
-  const inp = $("qzInput");
-  if (inp.disabled) return;
-  let v = inp.value;
-  if (k === "del") v = v.replace(/\s+$/, "").slice(0, -1).replace(/\s+$/, "");
-  else if (/^[A-G]$/.test(k)) v = (v && !/\s$/.test(v) ? v + " " : v) + k;
-  else if (k === "#" || k === "b") { v = v.replace(/\s+$/, ""); if (/[A-Ga-g]$/.test(v)) v += k; }
-  inp.value = v;
-}
-
-/* =====================================================================
-   7b. RESULTS
-   ===================================================================== */
 function finishQuiz() {
   const pct = Math.round((quiz.correct / QUIZ_LEN) * 100);
-  const review = quiz.mode === "review";
-  const L = quiz.level;
-  let unlockedNow = false;
-  if (!review) {
+  const pass = pct >= PASS_PCT;
+  const t = quizTitles();
+  let verdict, best, next = null, train = null;
+  if (quiz.mode === "level") {
+    const L = quiz.level;
+    let unlockedNow = false;
     state.best[L.id] = Math.max(state.best[L.id] || 0, pct);
-    if (pct >= PASS_PCT) {
+    if (pass) {
       state.passed[L.id] = true;
       if (L.id < LEVELS.length && state.unlocked < L.id + 1) { state.unlocked = L.id + 1; unlockedNow = true; }
     }
-    saveState();
+    best = state.best[L.id];
+    verdict = !pass ? `Below ${PASS_PCT}% · try again`
+      : L.id === LEVELS.length ? "Mission complete"
+      : unlockedNow ? `Pass · level ${pad2(L.id + 1)} unlocked` : "Pass";
+    if (pass && L.id < LEVELS.length) next = () => startTraining(L.id + 1);
+    train = () => startTraining(L.id);
+  } else if (quiz.mode === "natural") {
+    state.best.N = Math.max(state.best.N || 0, pct);
+    if (pass) state.passed.N = true;
+    best = state.best.N;
+    verdict = pass ? "Neck map complete" : `Below ${PASS_PCT}% · try again`;
+    train = startNaturalLesson;
+  } else {
+    verdict = pass ? "Systems nominal" : "Keep reviewing";
   }
-  show("results");
-  $("rsCode").textContent = review ? "Review mode" : "Level " + String(L.id).padStart(2, "0") + " · " + L.code;
-  $("rsName").textContent = review ? "All unlocked positions" : L.name;
-  $("rsPct").innerHTML = `${pct}<small>%</small>`;
-  const pass = pct >= PASS_PCT;
-  $("rsLed").className = "led big " + (pass ? "ok" : "on");
-  let verdict;
-  if (review) verdict = pass ? "Systems nominal" : "Keep reviewing";
-  else if (pass && L.id === LEVELS.length) verdict = "Mission complete";
-  else if (pass) verdict = unlockedNow ? `Pass · level ${String(L.id + 1).padStart(2, "0")} unlocked` : "Pass";
-  else verdict = `Below ${PASS_PCT}% · try again`;
-  $("rsVerdict").textContent = verdict;
-  $("rsDetail").innerHTML = `<span>Correct <b>${quiz.correct}/${QUIZ_LEN}</b></span>` +
-    (review ? "" : `<span>Best <b>${state.best[L.id]}%</b></span><span>Pass mark <b>${PASS_PCT}%</b></span>`);
-
+  saveState();
   const missed = new Map();
   quiz.results.filter((r) => !r.ok).forEach((r) => missed.set(r.key, r));
-  $("rsMissedWrap").hidden = missed.size === 0;
-  $("rsMissed").innerHTML = [...missed.values()]
-    .map((r) => `<span class="chip">${STRINGS[r.s].name} · fret ${r.f} = <b>${noteName(pcOf(r.s, r.f))}</b></span>`).join("");
+  const mode = quiz.mode, lid = quiz.level && quiz.level.id;
+  showResults({
+    ...t, correct: quiz.correct, total: QUIZ_LEN, pass, verdict, best, tab: "notes",
+    missedLabel: "Positions to review",
+    missed: [...missed.values()].map((r) => `${STRINGS[r.s].name} · fret ${r.f} = <b>${noteName(pcOf(r.s, r.f))}</b>`),
+    retry: () => startQuiz(mode === "level" ? lid : mode === "natural" ? "N" : "review"),
+    retryLabel: mode === "review" ? "New review" : "Retry quiz",
+    train, next,
+  });
+}
 
-  const hasNext = !review && pass && L.id < LEVELS.length;
-  $("rsNext").hidden = !hasNext;
-  $("rsTrain").hidden = review;
-  $("rsRetry").textContent = review ? "New review" : "Retry quiz";
+/* =====================================================================
+   7c. RESULTS (shared by every quiz)
+   ===================================================================== */
+let resultsCfg = null;
+function showResults(r) {
+  resultsCfg = r;
+  show("results");
+  const pct = Math.round((r.correct / r.total) * 100);
+  $("rsCode").textContent = r.code;
+  $("rsName").textContent = r.name;
+  $("rsPct").innerHTML = `${pct}<small>%</small>`;
+  $("rsLed").className = "led big " + (r.pass ? "ok" : "on");
+  $("rsVerdict").textContent = r.verdict;
+  $("rsDetail").innerHTML = `<span>Correct <b>${r.correct}/${r.total}</b></span>` +
+    (r.best !== undefined ? `<span>Best <b>${r.best}%</b></span><span>Pass mark <b>${PASS_PCT}%</b></span>` : "");
+  $("rsMissedWrap").hidden = !r.missed.length;
+  $("rsMissedLabel").textContent = r.missedLabel;
+  $("rsMissed").innerHTML = r.missed.map((h) => `<span class="chip">${h}</span>`).join("");
+  $("rsNext").hidden = !r.next;
+  $("rsNext").textContent = r.nextLabel || "Next level ▸";
+  $("rsTrain").hidden = !r.train;
+  $("rsRetry").textContent = r.retryLabel || "Retry quiz";
+}
+
+/* =====================================================================
+   7d. LESSON ENGINE
+   A lesson is a list of steps; each step shows markers on the neck, some
+   text, and optionally plays a run of notes while lighting each marker.
+   step = { title, html, markers, steps (W/H labels), play: [midi], gap }
+   ===================================================================== */
+const lesson = { cfg: null, steps: [], i: 0, active: -1 };
+
+function startLesson(cfg) {
+  lesson.cfg = cfg; lesson.steps = cfg.steps; lesson.i = 0;
+  show("lesson");
+  $("lsCode").textContent = cfg.code;
+  $("lsName").textContent = cfg.name;
+  $("lsGo").textContent = cfg.goLabel;
+  renderLessonStep(true);
+}
+function renderLessonBoard() {
+  const st = lesson.steps[lesson.i];
+  renderBoard($("lsBoard"), {
+    markers: (st.markers || []).map((m, j) => ({ ...m, active: j === lesson.active })),
+    steps: st.steps,
+  });
+}
+function renderLessonStep(play) {
+  timers.seq.forEach(clearTimeout); timers.seq = []; Sound.stopAll();
+  const st = lesson.steps[lesson.i];
+  lesson.active = -1;
+  renderLessonBoard();
+  $("lsTitle").textContent = st.title;
+  $("lsText").innerHTML = st.html;
+  $("lsStep").textContent = `${pad2(lesson.i + 1)} / ${pad2(lesson.steps.length)}`;
+  $("lsProg").style.width = ((lesson.i + 1) / lesson.steps.length) * 100 + "%";
+  $("lsPrev").disabled = lesson.i === 0;
+  const last = lesson.i === lesson.steps.length - 1;
+  $("lsNext").disabled = last;
+  $("lsPlay").hidden = !(st.play && st.play.length);
+  $("lsDoneMsg").textContent = last ? lesson.cfg.doneMsg : "Step through, or jump ahead any time.";
+  if (play && st.play && st.play.length) lessonPlay();
+}
+function lessonPlay() {
+  const st = lesson.steps[lesson.i];
+  if (!st.play || !st.play.length) return;
+  playSeq(st.play, st.gap || 0.42, (i) => { lesson.active = i; renderLessonBoard(); });
+}
+function lessonMove(d) {
+  const n = lesson.i + d;
+  if (n < 0 || n >= lesson.steps.length) return;
+  lesson.i = n;
+  renderLessonStep(true);
+}
+
+/* ---------- natural notes training: one string at a time, then the whole map ---------- */
+function startNaturalLesson() {
+  const all = naturalPositions();
+  const steps = [];
+  for (let s = 0; s < 4; s++) {
+    const pos = all.filter((p) => p.s === s);
+    const nm = (p) => noteName(pcOf(p.s, p.f));
+    const pairs = [];
+    for (let i = 1; i < pos.length; i++) if (pos[i].f - pos[i - 1].f === 1) pairs.push(`${pos[i - 1].f}–${pos[i].f} (${nm(pos[i - 1])}–${nm(pos[i])})`);
+    steps.push({
+      title: `${STRINGS[s].name} string`,
+      html: `<p>Every natural note on the ${STRINGS[s].name} string, from the nut to fret 15:</p>
+        <div class="steps-strip">${pos.map((p) => `<span class="n">${nm(p)}</span><span class="w">${p.f}</span>`).join(" ")}</div>
+        <p>Natural notes are two frets apart, except <b>B–C</b> and <b>E–F</b>, which sit on neighbouring frets. On this string: frets ${pairs.join(" and ")}. The orange dots are the open-string note and its octave.</p>`,
+      markers: pos.map((p) => ({ s: p.s, f: p.f, label: nm(p), tone: pcOf(p.s, p.f) === STRINGS[s].midi % 12 ? "root" : "" })),
+      play: pos.map((p) => midiOf(p.s, p.f)),
+      gap: 0.3,
+    });
+  }
+  steps.push({
+    title: "The whole map",
+    html: `<p>All the natural notes together. Look for the landmarks you already know: the 7th fret matches the next open string, and the 12th fret repeats the open strings.</p>
+      <p>Every sharp and flat sits next to a natural: <b>one fret up is the sharp</b> (F → F♯), <b>one fret down is the flat</b> (B → B♭). That's why it's worth learning the naturals first.</p>`,
+    markers: all.map((p) => ({ s: p.s, f: p.f, label: noteName(pcOf(p.s, p.f)), tone: pcOf(p.s, p.f) === STRINGS[p.s].midi % 12 ? "root" : "" })),
+  });
+  startLesson({
+    code: "Natural notes · Training", name: NATURAL.name, steps, tab: "notes",
+    goLabel: "Start quiz ▸", onGo: () => startQuiz("N"),
+    doneMsg: "The quiz covers every natural note from the nut to fret 15.",
+  });
+}
+
+/* =====================================================================
+   9. MAJOR SCALES
+   ===================================================================== */
+const LETTERS = ["C", "D", "E", "F", "G", "A", "B"];
+const LETTER_PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const MAJOR = [0, 2, 4, 5, 7, 9, 11];             // semitones above the root
+const FORMULA = ["W", "W", "H", "W", "W", "W", "H"];
+const KEY_ORDER = ["C", "G", "D", "A", "E", "F", "Bb", "Eb"]; // circle-of-fifths teaching order
+const SHARP_ORDER = ["F#", "C#", "G#", "D#", "A#", "E#", "B#"];
+const FLAT_ORDER = ["Bb", "Eb", "Ab", "Db", "Gb", "Cb", "Fb"];
+// First-position home of each key's one-octave shape: root string + fret.
+const KEY_HOME = { C: { s: 2, f: 3 }, G: { s: 0, f: 0 }, D: { s: 1, f: 0 }, A: { s: 2, f: 0 }, E: { s: 1, f: 2 }, F: { s: 1, f: 3 }, Bb: { s: 0, f: 3 }, Eb: { s: 1, f: 1 } };
+const nameToPc = (n) => (LETTER_PC[n[0]] + (n[1] === "#" ? 1 : n[1] === "b" ? -1 : 0) + 12) % 12;
+
+/** The seven note names of a major key, one of each letter: G → G A B C D E F#. */
+function scaleNames(key) {
+  const li = LETTERS.indexOf(key[0]), rpc = nameToPc(key);
+  return MAJOR.map((st, i) => {
+    const L = LETTERS[(li + i) % 7];
+    let d = (rpc + st - LETTER_PC[L] + 12) % 12;
+    if (d > 6) d -= 12;
+    return L + (d === 1 ? "#" : d === -1 ? "b" : "");
+  });
+}
+/** Key signature in standard order: D → ["F#","C#"]. */
+function keyAccidentals(key) {
+  const acc = scaleNames(key).filter((n) => n.length > 1);
+  const order = acc.length && acc[0][1] === "#" ? SHARP_ORDER : FLAT_ORDER;
+  return acc.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+}
+function sigText(key) {
+  const acc = keyAccidentals(key);
+  if (!acc.length) return "no sharps or flats";
+  const kind = acc[0][1] === "#" ? "sharp" : "flat";
+  return `${["", "one", "two", "three", "four"][acc.length]} ${kind}${acc.length > 1 ? "s" : ""} (${acc.map(pretty).join(" ")})`;
+}
+const scaleLine = (key) => scaleNames(key).concat(key).map(pretty).join(" ");
+
+/** Place an ascending run of MIDI notes starting on string s0, moving up a string when the hand would stretch. */
+function layoutRun(midis, s0) {
+  const out = [];
+  let s = s0;
+  const base = midis[0] - STRINGS[s0].midi;
+  for (const m of midis) {
+    let f = m - STRINGS[s].midi;
+    while (f > base + 5 && s < 3) { s++; f = m - STRINGS[s].midi; }
+    out.push({ s, f, m });
+  }
+  return out;
+}
+/** All comfortable placements of a run (any octave, any starting string). */
+function placements(midis) {
+  const out = [];
+  for (const o of [-12, 0, 12]) for (let s = 0; s < 4; s++) {
+    const ms = midis.map((m) => m + o);
+    const f0 = ms[0] - STRINGS[s].midi;
+    if (f0 < 0 || f0 > 9) continue;
+    const run = layoutRun(ms, s);
+    if (run.every((p) => p.f >= 0 && p.f <= MAX_FRET && p.f <= f0 + 5 && p.f >= f0 - 2)) out.push(run);
+  }
+  return out;
+}
+const randItem = (a) => a[Math.floor(Math.random() * a.length)];
+
+/** Scale run from degree `deg` (0 = root), `count` notes, decorated with names/degrees. */
+function scaleRun(key, deg, count, placement) {
+  const names = scaleNames(key);
+  const rootMidi = midiOf(KEY_HOME[key].s, KEY_HOME[key].f);
+  const midis = [];
+  for (let i = 0; i < count; i++) {
+    const d = deg + i;
+    midis.push(rootMidi + MAJOR[d % 7] + 12 * Math.floor(d / 7));
+  }
+  let run;
+  if (placement === "home" && deg === 0) run = layoutRun(midis, KEY_HOME[key].s);
+  else run = randItem(placements(midis)) || layoutRun(midis, KEY_HOME[key].s);
+  return run.map((p, i) => ({ ...p, name: names[(deg + i) % 7], deg: (deg + i) % 7 }));
+}
+const homeRun = (key) => scaleRun(key, 0, 8, "home");
+
+/** Single-string run (formula lesson): key starting at string s, fret f. */
+function stringRun(key, s, f) {
+  const names = scaleNames(key);
+  return [...MAJOR, 12].map((st, i) => ({ s, f: f + st, m: midiOf(s, f + st), name: names[i % 7], deg: i % 7 }));
+}
+function runMarkers(run, { labels = true, rootTone = true, tone = "" } = {}) {
+  return run.map((p) => ({ s: p.s, f: p.f, label: labels ? pretty(p.name) : "", tone: rootTone && p.deg === 0 ? "root" : tone }));
+}
+/** W/H labels between neighbouring notes on the same string. */
+function runSteps(run) {
+  const out = [];
+  for (let i = 1; i < run.length; i++)
+    if (run[i].s === run[i - 1].s) out.push({ s: run[i].s, f1: run[i - 1].f, f2: run[i].f, text: run[i].m - run[i - 1].m === 1 ? "H" : "W" });
+  return out;
+}
+/** "G W A W B H C ..." strip under the fretboard. */
+function stepsStrip(key) {
+  const names = scaleNames(key).concat(key);
+  return `<div class="steps-strip">` + names.map((n, i) =>
+    `<span class="n">${pretty(n)}</span>` + (i < 7 ? `<span class="${FORMULA[i].toLowerCase()}">${FORMULA[i]}</span>` : "")).join(" ") + `</div>`;
+}
+function sigTable(keys, newKey) {
+  return `<table class="sig-table"><tr><th>Key</th><th>Signature</th><th>Notes</th></tr>` +
+    keys.map((k) => `<tr class="${k === newKey ? "new" : ""}"><td>${pretty(k)} major</td><td>${keyAccidentals(k).map(pretty).join(" ") || "—"}</td><td>${scaleNames(k).map(pretty).join(" ")}</td></tr>`).join("") +
+    `</table>`;
+}
+function derivation(k) {
+  if (k === "C") return "It uses only the natural notes, which makes it the reference point for every other key.";
+  if (k === "F") return "F is the first flat key. It starts on the 4th note of C major, and following the formula from F forces one flat: B♭, its 4th note.";
+  const prev = KEY_ORDER[KEY_ORDER.indexOf(k) - 1];
+  const acc = keyAccidentals(k), add = pretty(acc[acc.length - 1]);
+  return acc[0][1] === "#"
+    ? `It starts on the 5th note of ${pretty(prev)} major, keeps its sharps, and adds one new sharp: <b>${add}</b>, its 7th note.`
+    : `It starts on the 4th note of ${pretty(prev)} major, keeps its flats, and adds one new flat: <b>${add}</b>, its 4th note.`;
+}
+
+/* ---------- scale levels ---------- */
+const SCALE_LEVELS = [
+  { id: "S0", kind: "lesson", code: "THE FORMULA", name: "How a major scale is built", keys: [] },
+  ...KEY_ORDER.map((k, i) => ({
+    id: "S" + (i + 1), kind: "keys", code: "KEY OF " + pretty(k), name: pretty(k) + " major",
+    keys: KEY_ORDER.slice(0, i + 1), newKey: k,
+  })),
+  { id: "S9", kind: "scrambled", code: "NO ROOT", name: "Read the key signature", keys: KEY_ORDER },
+  { id: "S10", kind: "shape", code: "SHAPE & SOUND", name: "No note names", keys: KEY_ORDER },
+];
+const scaleCode = (i) => (i === 0 ? "Scales · lesson" : `Scales · ${pad2(i)} · ${SCALE_LEVELS[i].code}`);
+
+function startScaleTraining(i) {
+  const lv = SCALE_LEVELS[i];
+  const base = { code: scaleCode(i) + " · Training", name: lv.name, tab: "scales", goLabel: "Start quiz ▸", onGo: () => startScaleQuiz(i) };
+  if (lv.kind === "lesson") return startLesson({ ...base, code: "Scales · Lesson", steps: formulaSteps(), goLabel: "Complete ▸ C major", onGo: completeFormula, doneMsg: "That's the whole idea. Next: C major." });
+  if (lv.kind === "keys") return startLesson({ ...base, steps: keySteps(lv), doneMsg: `Quiz: 10 questions on ${lv.keys.length > 1 ? "your " + lv.keys.length + " keys" : "C major"}, 90% to pass.` });
+  if (lv.kind === "scrambled") return startLesson({ ...base, code: scaleCode(i) + " · Briefing", steps: scrambledSteps(), doneMsg: "Quiz: every key, scales start on a random note." });
+  return startLesson({ ...base, code: scaleCode(i) + " · Briefing", steps: shapeSteps(), doneMsg: "Quiz: every key, dots and sound only." });
+}
+function completeFormula() {
+  state.scale.passed.S0 = true;
+  if (state.scale.unlocked < 1) state.scale.unlocked = 1;
+  saveState();
+  startScaleTraining(1);
+}
+
+function formulaSteps() {
+  const cRun = stringRun("C", 2, 3);   // C major up the A string, frets 3–15
+  const gRun = stringRun("G", 0, 0);   // G major up the G string, frets 0–12
+  const gHome = homeRun("G");
+  const first4 = cRun.slice(0, 4);
+  const roots = KEY_ORDER.map((k) => ({ ...KEY_HOME[k], label: pretty(k), tone: k === "C" ? "root" : "" }));
+  return [
+    {
+      title: "Whole steps and half steps",
+      html: `<p>A <b>half step (H)</b> is one fret. A <b>whole step (W)</b> is two frets. Here on the A string: C to D is a whole step, D to E is a whole step, E to F is only a half step.</p>
+        <p>Every major scale is built from one fixed pattern of whole and half steps.</p>`,
+      markers: runMarkers(first4), steps: runSteps(first4), play: first4.map((p) => p.m), gap: 0.5,
+    },
+    {
+      title: "The formula: W W H W W W H",
+      html: `<p>Start on any note and step up <b>W-W-H-W-W-W-H</b>, which is <b>2-2-1-2-2-2-1 frets</b>. You land back on the root, one octave higher.</p>
+        ${stepsStrip("C")}
+        <p>Starting on C, the formula uses only natural notes, so C major has no sharps or flats.</p>`,
+      markers: runMarkers(cRun), steps: runSteps(cRun), play: cRun.map((p) => p.m), gap: 0.4,
+    },
+    {
+      title: "Same formula, new key",
+      html: `<p>Start on open G and follow the same pattern. The 7th note has to be a whole step above E, which is fret 11: <b>F♯</b>, not F.</p>
+        ${stepsStrip("G")}
+        <p>That one sharp is G major's <b>key signature</b>. Every key's sharps or flats come from the formula like this.</p>`,
+      markers: runMarkers(gRun), steps: runSteps(gRun), play: gRun.map((p) => p.m), gap: 0.4,
+    },
+    {
+      title: "The mandolin shape",
+      html: `<p>Because the strings are a fifth apart, a full octave fits under one hand: <b>four notes on one string</b> (root, +2, +4, +5 frets), then the <b>same four frets on the next string</b>.</p>
+        <p>The step between the two strings is a whole step, so the formula still holds. Move the shape and you move the key. The levels use this shape for every key.</p>`,
+      markers: runMarkers(gHome), steps: runSteps(gHome), play: gHome.map((p) => p.m), gap: 0.4,
+    },
+    {
+      title: "The circle of fifths",
+      html: `<p>You'll learn the keys in this order, adding one new sharp or flat each time:</p>
+        ${sigTable(KEY_ORDER)}
+        <p><b>Sharp keys</b> start on the 5th note of the previous key; the new sharp is the 7th note. <b>Flat keys</b> start on the 4th note of the previous key; the new flat is the 4th note.</p>`,
+      markers: roots, play: KEY_ORDER.map((k) => midiOf(KEY_HOME[k].s, KEY_HOME[k].f)), gap: 0.5,
+    },
+  ];
+}
+
+function keySteps(lv) {
+  const k = lv.newKey, run = homeRun(k), h = KEY_HOME[k];
+  const steps = [{
+    title: `${pretty(k)} major`,
+    html: `<p><b>${pretty(k)} major has ${sigText(k)}.</b> ${derivation(k)}</p>
+      ${stepsStrip(k)}
+      <p>Shape: root on the <b>${STRINGS[h.s].name} string, fret ${h.f}</b>. Frets ${h.f}-${h.f + 2}-${h.f + 4}-${h.f + 5} on the ${STRINGS[h.s].name} string, then the same frets on the ${STRINGS[h.s + 1].name} string.</p>`,
+    markers: runMarkers(run), steps: runSteps(run), play: run.map((p) => p.m), gap: 0.4,
+  }];
+  if (lv.keys.length > 1) {
+    steps.push({
+      title: "Key signatures so far",
+      html: `<p>The quiz mixes all of these. The new key is highlighted, and its home root is the orange dot.</p>${sigTable(lv.keys, k)}`,
+      markers: lv.keys.map((kk) => ({ ...KEY_HOME[kk], label: pretty(kk), tone: kk === k ? "root" : "" })),
+      play: lv.keys.map((kk) => midiOf(KEY_HOME[kk].s, KEY_HOME[kk].f)), gap: 0.45,
+    });
+  } else {
+    steps.push({
+      title: "How the quiz works",
+      html: `<p>Each level's quiz mixes three kinds of question:</p>
+        <p><b>Name the key:</b> a scale is shown and played, you pick the key (once you know two or more).<br>
+        <b>Key signature:</b> you pick the key's sharps or flats, or None.<br>
+        <b>Missing note:</b> one note is hidden, and you tap it on the note keys using the key's spelling, e.g. F♯ in G major.</p>`,
+      markers: runMarkers(run), steps: runSteps(run),
+    });
+  }
+  return steps;
+}
+
+function scrambledSteps() {
+  const ex1 = scaleRun("G", 1, 7);   // G major starting on A
+  const ex2 = scaleRun("Eb", 4, 7);  // Eb major starting on Bb
+  return [
+    {
+      title: "No root to lean on",
+      html: `<p>In this level each scale starts on a <b>random note</b> and every dot looks the same, so the first note won't give the key away.</p>
+        <p>This one starts on A. Read the accidentals instead: <b>one sharp, F♯</b>. Only one key has exactly that: <b>G major</b>.</p>`,
+      markers: runMarkers(ex1, { rootTone: false }), play: ex1.map((p) => p.m), gap: 0.38,
+    },
+    {
+      title: "Signature → key",
+      html: `<p>This one has <b>B♭ E♭ A♭</b>: three flats, so it's E♭ major. The table is all you need:</p>${sigTable(KEY_ORDER)}
+        <p>No accidentals at all means C major.</p>`,
+      markers: runMarkers(ex2, { rootTone: false }), play: ex2.map((p) => p.m), gap: 0.38,
+    },
+  ];
+}
+
+function shapeSteps() {
+  const d = homeRun("D");
+  const a = layoutRun([...MAJOR, 12].map((st) => 57 + st), 0).map((p, i) => ({ ...p, name: scaleNames("A")[i % 7], deg: i % 7 })); // A major from G string fret 2
+  return [
+    {
+      title: "Dots and sound only",
+      html: `<p>No note names now. Every scale uses the same two-string shape, starting <b>on its root</b>, and the lowest dot is the root.</p>
+        <p>Name the note at that string and fret and you have the key. This shape starts on the open D string, so it's…</p>`,
+      markers: runMarkers(d, { labels: false, rootTone: false, tone: "plain" }), play: d.map((p) => p.m), gap: 0.4,
+    },
+    {
+      title: "…D major",
+      html: `<p>Open D: <b>D major</b>, with F♯ and C♯.</p>${stepsStrip("D")}`,
+      markers: runMarkers(d), steps: runSteps(d), play: d.map((p) => p.m), gap: 0.4,
+    },
+    {
+      title: "Anywhere on the neck",
+      html: `<p>In the quiz, the shape can sit in any position, on any pair of strings. Here the root is the <b>G string, fret 2: A</b>, so this is <b>A major</b>. Your fretboard-note training does the rest.</p>`,
+      markers: runMarkers(a), steps: runSteps(a), play: a.map((p) => p.m), gap: 0.4,
+    },
+  ];
+}
+
+/* ---------- scale quiz ---------- */
+const SQ_LEN = 10;
+const SQ_TYPES = {
+  a: { label: "Name the key" },
+  b: { label: "Key signature" },
+  c: { label: "Missing note" },
+  d: { label: "No root · name the key" },
+  e: { label: "Shape & sound" },
+};
+const ACC_CHOICES = ["F#", "C#", "G#", "D#", "A#", "Bb", "Eb", "Ab", "Db", "none"];
+const sq = { idx: 0, lv: null, i: 0, correct: 0, results: [], q: null, locked: false, miss: {}, lastKey: null, sel: new Set(), active: -1, revealed: false };
+
+function startScaleQuiz(i) {
+  Object.assign(sq, { idx: i, lv: SCALE_LEVELS[i], i: 0, correct: 0, results: [], q: null, locked: false, miss: {}, lastKey: null });
+  show("squiz");
+  $("sqCode").textContent = scaleCode(i) + " · Quiz";
+  $("sqName").textContent = sq.lv.name;
+  $("sqLeds").innerHTML = Array.from({ length: SQ_LEN }, () => '<span class="led"></span>').join("");
+  nextScaleQ();
+}
+function pickScaleKey() {
+  const keys = sq.lv.keys;
+  let cands = keys.length > 1 ? keys.filter((k) => k !== sq.lastKey) : keys;
+  const w = cands.map((k) => {
+    const st = state.scale.keys[k];
+    let x = 1 + (st && st.t ? 1.5 * (1 - st.c / st.t) : 0.5);
+    if (k === sq.lv.newKey) x += 1.5;
+    return x + 2 * (sq.miss[k] || 0);
+  });
+  let r = Math.random() * w.reduce((a, b) => a + b, 0);
+  for (let j = 0; j < cands.length; j++) { r -= w[j]; if (r <= 0) return cands[j]; }
+  return cands[cands.length - 1];
+}
+function pickScaleType() {
+  if (sq.lv.kind === "scrambled") return "d";
+  if (sq.lv.kind === "shape") return "e";
+  const types = sq.lv.keys.length > 1 ? ["a", "b", "c"] : ["b", "c"];
+  // avoid three of the same type in a row
+  const recent = sq.results.slice(-2).map((r) => r.type);
+  let t = randItem(types);
+  if (recent.length === 2 && recent[0] === t && recent[1] === t) t = randItem(types.filter((x) => x !== t));
+  return t;
+}
+function buildScaleQ(type, key) {
+  const q = { type, key };
+  if (type === "d") q.run = scaleRun(key, 1 + Math.floor(Math.random() * 6), 7);       // starts off the root
+  else if (type === "e") q.run = scaleRun(key, 0, 8);                                   // random position
+  else q.run = homeRun(key);
+  if (type === "c") q.missing = 1 + Math.floor(Math.random() * 6);                      // degrees 2–7
+  return q;
+}
+
+function nextScaleQ() {
+  if (timers.quiz) { clearTimeout(timers.quiz); timers.quiz = null; }
+  if (sq.i >= SQ_LEN) return finishScaleQuiz();
+  const key = pickScaleKey();
+  sq.q = buildScaleQ(pickScaleType(), key);
+  sq.lastKey = key; sq.locked = false; sq.revealed = false; sq.active = -1; sq.sel = new Set();
+  const q = sq.q;
+  $("sqCount").textContent = `${pad2(sq.i + 1)}/${SQ_LEN}`;
+  $("sqScore").textContent = String(sq.correct);
+  const leds = $("sqLeds").children;
+  for (let k = 0; k < leds.length; k++) leds[k].classList.toggle("cur", k === sq.i);
+  $("sqType").textContent = SQ_TYPES[q.type].label;
+  $("sqPrompt").textContent = {
+    a: "Which major scale is this?",
+    b: `Which sharps or flats are in ${pretty(key)} major?`,
+    c: `${pretty(key)} major: which note is missing?`,
+    d: "This scale doesn't start on its root. Which key is it?",
+    e: "No names. Which major scale is this?",
+  }[q.type];
+  setupScaleAnswer();
+  renderSq();
+  setFb("sq", "", "Awaiting input.", "");
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  $("sqReplay").hidden = q.type === "b";
+  if (q.type !== "b") sqPlay();
+}
+function sqPlay() {
+  playSeq(sq.q.run.map((p) => p.m), 0.36, (i) => { sq.active = i; renderSq(); });
+}
+
+/** Board for the current question (or the full answer once revealed). */
+function renderSq() {
+  const q = sq.q;
+  if (!q) return;
+  let markers;
+  if (sq.revealed) markers = runMarkers(q.run);
+  else if (q.type === "a") markers = runMarkers(q.run);
+  else if (q.type === "b") markers = [{ s: q.run[0].s, f: q.run[0].f, label: pretty(q.key), tone: "root" }];
+  else if (q.type === "c") markers = q.run.map((p) => (p.deg === q.missing ? { s: p.s, f: p.f, missing: true } : { s: p.s, f: p.f, label: pretty(p.name), tone: p.deg === 0 ? "root" : "" }));
+  else if (q.type === "d") markers = runMarkers(q.run, { rootTone: false });
+  else markers = runMarkers(q.run, { labels: false, rootTone: false, tone: "plain" });
+  if (q.type !== "b") markers = markers.map((m, j) => ({ ...m, active: j === sq.active && !m.missing }));
+  renderBoard($("sqBoard"), { markers, steps: sq.revealed && q.type !== "d" ? runSteps(q.run) : undefined });
+}
+
+function setupScaleAnswer() {
+  const t = sq.q.type, pad = t === "c";
+  $("sqAnswer").hidden = !pad;
+  $("sqKeys").hidden = !pad;
+  $("sqZone").classList.toggle("solo", !pad);
+  const ch = $("sqChoices");
+  ch.hidden = pad;
+  ch.className = "choice-grid" + (t === "b" ? " five" : "");
+  $("sqSubmit").hidden = t !== "b";
+  if (pad) { scalePad.clear(); scalePad.setLocked(false); }
+  if (t === "b") {
+    ch.innerHTML = ACC_CHOICES.map((a, i) => `<button class="choice${a === "none" ? " none" : ""}" data-v="${a}" tabindex="-1">${a === "none" ? "None" : pretty(a)}<small>${a === "none" ? "natural · 0" : (a[1] === "#" ? "sharp" : "flat") + " · " + (i + 1)}</small></button>`).join("");
+  } else if (!pad) {
+    ch.innerHTML = KEY_ORDER.map((k, i) => `<button class="choice" data-v="${k}" tabindex="-1">${pretty(k)}<small>major · ${i + 1}</small></button>`).join("");
+  }
+  $("sqShortcut").textContent = pad ? "Keyboard: A–G · # or S = sharp · B after a letter = flat · Enter"
+    : t === "b" ? "Keyboard: 1–9 toggle · 0 = none · Enter to submit" : "Keyboard: 1–8 pick a key · Enter to continue";
+}
+function toggleAcc(v) {
+  if (sq.locked) return;
+  if (v === "none") sq.sel = sq.sel.has("none") ? new Set() : new Set(["none"]);
+  else { sq.sel.delete("none"); sq.sel.has(v) ? sq.sel.delete(v) : sq.sel.add(v); }
+  $("sqChoices").querySelectorAll(".choice").forEach((b) => b.classList.toggle("sel", sq.sel.has(b.dataset.v)));
+}
+
+function submitScale(choice) {
+  if (currentView !== "squiz" || !sq.q) return;
+  if (sq.locked) { sq.i++; nextScaleQ(); return; }
+  const q = sq.q, names = scaleNames(q.key);
+  let ok, main, sub = `${pretty(q.key)} major: ${sigText(q.key)} · ${scaleLine(q.key)}`;
+  const btns = [...$("sqChoices").querySelectorAll(".choice")];
+
+  if (q.type === "b") {
+    if (!sq.sel.size) { setFb("sq", "warn", "Pick the sharps/flats, or None", ""); return; }
+    const want = keyAccidentals(q.key);
+    const got = [...sq.sel].filter((x) => x !== "none");
+    ok = got.length === want.length && want.every((a) => got.includes(a));
+    const wantSet = want.length ? want : ["none"];
+    btns.forEach((b) => {
+      b.classList.toggle("right", wantSet.includes(b.dataset.v));
+      b.classList.toggle("wrongpick", sq.sel.has(b.dataset.v) && !wantSet.includes(b.dataset.v));
+      b.classList.remove("sel");
+    });
+    main = ok ? `Correct · ${pretty(q.key)} major has ${sigText(q.key)}` : `Incorrect · ${pretty(q.key)} major has ${sigText(q.key)}`;
+    sub = scaleLine(q.key);
+  } else if (q.type === "c") {
+    const raw = scalePad.text();
+    if (!raw) { setFb("sq", "warn", "Tap a note first", "Use the key's spelling, e.g. F ♯ in G major"); return; }
+    const tokens = parseAnswer(raw);
+    const target = names[q.missing], pc = nameToPc(target), enh = PC_NAMES[pc];
+    ok = (tokens.size === 1 && tokens.has(target)) || (enh.length === 2 && tokens.size === 2 && enh.every((n) => tokens.has(n)));
+    const samePitch = !ok && [...tokens].every((tk) => nameToPc(tk) === pc);
+    main = ok ? `Correct · ${pretty(target)}` : `Incorrect · it's ${pretty(target)}`;
+    if (samePitch) sub = `Right pitch, wrong spelling: in ${pretty(q.key)} major it's ${pretty(target)}, since each letter appears once.`;
+    else sub = scaleLine(q.key);
+    scalePad.setLocked(true);
+  } else {
+    ok = choice === q.key;
+    btns.forEach((b) => {
+      b.classList.toggle("right", b.dataset.v === q.key);
+      b.classList.toggle("wrongpick", b.dataset.v === choice && !ok);
+    });
+    main = ok ? `Correct · ${pretty(q.key)} major` : `Incorrect · it's ${pretty(q.key)} major`;
+  }
+  btns.forEach((b) => (b.disabled = true));
+
+  // stats
+  const sk = state.scale.keys[q.key] || (state.scale.keys[q.key] = { c: 0, t: 0 });
+  const st = state.scale.types[q.type] || (state.scale.types[q.type] = { c: 0, t: 0 });
+  sk.t++; st.t++; if (ok) { sk.c++; st.c++; }
+  saveState();
+
+  sq.results.push({ key: q.key, type: q.type, ok });
+  if (ok) sq.correct++; else sq.miss[q.key] = (sq.miss[q.key] || 0) + 1;
+  $("sqLeds").children[sq.i].classList.add(ok ? "ok" : "on");
+  $("sqScore").textContent = String(sq.correct);
+  sq.locked = true; sq.revealed = true; sq.active = -1;
+  timers.seq.forEach(clearTimeout); timers.seq = [];
+  renderSq();
+  setFb("sq", ok ? "ok" : "bad", main, sub);
+  const root = q.run.find((p) => p.deg === 0);
+  if (ok) Sound.chord(root.m); else Sound.wrong();
+  timers.quiz = setTimeout(() => { sq.i++; nextScaleQ(); }, ok ? 1800 : 3600);
+}
+
+function finishScaleQuiz() {
+  const pct = Math.round((sq.correct / SQ_LEN) * 100), pass = pct >= PASS_PCT;
+  const lv = sq.lv, i = sq.idx, last = SCALE_LEVELS.length - 1;
+  let unlockedNow = false;
+  state.scale.best[lv.id] = Math.max(state.scale.best[lv.id] || 0, pct);
+  if (pass) {
+    state.scale.passed[lv.id] = true;
+    if (i < last && state.scale.unlocked < i + 1) { state.scale.unlocked = i + 1; unlockedNow = true; }
+  }
+  saveState();
+  const missed = new Map();
+  sq.results.filter((r) => !r.ok).forEach((r) => missed.set(r.key + r.type, r));
+  showResults({
+    code: scaleCode(i), name: lv.name, correct: sq.correct, total: SQ_LEN, pass, best: state.scale.best[lv.id], tab: "scales",
+    verdict: !pass ? `Below ${PASS_PCT}% · try again` : i === last ? "All keys mastered" : unlockedNow ? `Pass · ${SCALE_LEVELS[i + 1].name} unlocked` : "Pass",
+    missedLabel: "Review these",
+    missed: [...missed.values()].map((r) => `${SQ_TYPES[r.type].label}: <b>${pretty(r.key)} major</b> · ${keyAccidentals(r.key).map(pretty).join(" ") || "no ♯/♭"}`),
+    retry: () => startScaleQuiz(i), train: () => startScaleTraining(i),
+    next: pass && i < last ? () => startScaleTraining(i + 1) : null,
+  });
+}
+
+/** Physical keyboard in the scale quiz; returns true if used. */
+function scaleKeyDown(e) {
+  const q = sq.q;
+  if (!q) return false;
+  if (sq.locked) { if (e.key === "Enter") { submitScale(); return true; } return false; }
+  if (q.type === "c") return scalePad.handleKey(e);
+  if (e.key === "Enter") { if (q.type === "b") submitScale(); return true; }
+  if (e.key === "r" || e.key === "R") { if (q.type !== "b") sqPlay(); return true; }
+  const n = parseInt(e.key, 10);
+  if (!isNaN(n)) {
+    if (q.type === "b") { const v = n === 0 ? "none" : ACC_CHOICES[n - 1]; if (v) toggleAcc(v); return true; }
+    if (n >= 1 && n <= 8) { submitScale(KEY_ORDER[n - 1]); return true; }
+  }
+  return false;
 }
 
 /* =====================================================================
    8a. STATS
    ===================================================================== */
+function barCol(label, c, t) {
+  const acc = t ? c / t : null;
+  const h = acc === null ? 2 : Math.max(4, acc * 100);
+  return `<div class="bcol" title="${label.replace(/<br>/g, " ")}: ${t ? c + "/" + t : "no data"}">
+    <span class="bp">${acc === null ? "—" : Math.round(acc * 100)}</span>
+    <div class="bfill ${acc === null ? "none" : ""}" style="height:${h}%;${acc !== null ? "background:" + heatColor(acc) : ""}"></div>
+    <span class="bl">${label}</span></div>`;
+}
 function openStats() {
   show("stats");
   renderBoard($("stBoard"), { heat: true });
@@ -1506,20 +2427,27 @@ function openStats() {
   }
   $("stTotal").textContent = String(t);
   $("stAcc").textContent = t ? Math.round((c / t) * 100) + "%" : "—";
-  $("stPassed").textContent = Object.keys(state.passed).length + "/" + LEVELS.length;
-  $("stNotes").innerHTML = perPc.map((p, pc) => {
-    const acc = p.t ? p.c / p.t : null;
-    const h = acc === null ? 2 : Math.max(4, acc * 100);
-    return `<div class="bcol" title="${noteName(pc)}: ${p.t ? p.c + "/" + p.t : "no data"}">
-      <span class="bp">${acc === null ? "—" : Math.round(acc * 100)}</span>
-      <div class="bfill ${acc === null ? "none" : ""}" style="height:${h}%;${acc !== null ? "background:" + heatColor(acc) : ""}"></div>
-      <span class="bl">${noteShort(pc).replace("/", "<br>")}</span></div>`;
+  $("stPassed").textContent = LEVELS.filter((L) => state.passed[L.id]).length + "/" + LEVELS.length;
+  $("stNotes").innerHTML = perPc.map((p, pc) => barCol(noteShort(pc).replace("/", "<br>"), p.c, p.t)).join("");
+
+  // scales
+  const sk = state.scale.keys;
+  $("stKeys").innerHTML = KEY_ORDER.map((k) => barCol(pretty(k), (sk[k] || {}).c || 0, (sk[k] || {}).t || 0)).join("");
+  let sc = 0, stt = 0;
+  for (const k in sk) { sc += sk[k].c; stt += sk[k].t; }
+  $("stScaleSum").innerHTML = `<span>Answers <b>${stt}</b></span><span>Accuracy <b>${stt ? Math.round((sc / stt) * 100) + "%" : "—"}</b></span>`;
+  $("stTypes").innerHTML = `<tr><th>TYPE</th><th>ANSWERED</th><th>ACCURACY</th></tr>` + Object.keys(SQ_TYPES).map((ty) => {
+    const p = state.scale.types[ty];
+    return `<tr><td>${SQ_TYPES[ty].label}</td><td>${p ? p.t : 0}</td><td>${p && p.t ? Math.round((p.c / p.t) * 100) + "%" : "—"}</td></tr>`;
   }).join("");
-  $("stLevels").innerHTML = `<tr><th>LVL</th><th>SECTOR</th><th>STATUS</th><th>BEST</th></tr>` + LEVELS.map((L) => {
-    const status = L.id > state.unlocked ? "Locked" : state.passed[L.id] ? "Passed" : "Open";
-    const led = L.id > state.unlocked ? "" : state.passed[L.id] ? "ok" : "on";
-    return `<tr><td>${String(L.id).padStart(2, "0")}</td><td>${L.name}</td><td><span class="led ${led}" style="vertical-align:-1px;margin-right:6px"></span>${status}</td><td>${state.best[L.id] !== undefined ? state.best[L.id] + "%" : "—"}</td></tr>`;
-  }).join("");
+
+  // level log
+  const row = (num, name, locked, passed, best) =>
+    `<tr><td>${num}</td><td>${name}</td><td><span class="led ${locked ? "" : passed ? "ok" : "on"}" style="vertical-align:-1px;margin-right:6px"></span>${locked ? "Locked" : passed ? "Passed" : "Open"}</td><td>${best !== undefined ? best + "%" : "—"}</td></tr>`;
+  $("stLevels").innerHTML = `<tr><th>LVL</th><th>LEVEL</th><th>STATUS</th><th>BEST</th></tr>` +
+    row("N", "Natural notes", false, state.passed.N, state.best.N) +
+    LEVELS.map((L) => row(pad2(L.id), L.name, L.id > state.unlocked, state.passed[L.id], state.best[L.id])).join("") +
+    SCALE_LEVELS.map((lv, i) => row(i === 0 ? "S0" : "S" + pad2(i), lv.name, i > state.scale.unlocked, state.scale.passed[lv.id], state.scale.best[lv.id])).join("");
 }
 
 let resetArmed = null;
@@ -1575,6 +2503,10 @@ function rerenderCurrent() {
     renderBoard($("qzBoard"), quiz.locked
       ? { target: p, tone: quiz.results[quiz.results.length - 1].ok ? "teal" : "orange", label: pcOf(p.s, p.f) }
       : { target: p, tone: "orange", label: "?" });
+  } else if (currentView === "lesson" && lesson.cfg) {
+    renderLessonBoard();
+  } else if (currentView === "squiz") {
+    renderSq();
   } else if (currentView === "flash" && flash.deck.length) {
     const p = flash.deck[flash.i];
     renderBoard($("flBoard"), flash.revealed ? { target: p, tone: "teal", label: pcOf(p.s, p.f) } : { target: p, tone: "orange", label: "?" });
@@ -1585,9 +2517,12 @@ function rerenderCurrent() {
    INIT & EVENTS
    ===================================================================== */
 function init() {
+  notePad = new NotePad($("qzAnswer"), $("qzKeys"), submitAnswer);
+  scalePad = new NotePad($("sqAnswer"), $("sqKeys"), () => submitScale());
+
   // header
-  $("brand").onclick = openMenu;
-  $("navLevels").onclick = openMenu;
+  $("brand").onclick = () => openMenu();
+  $("navLevels").onclick = () => openMenu();
   $("navStats").onclick = openStats;
   $("navSetup").onclick = openSettings;
   $("btnMute").onclick = () => {
@@ -1603,11 +2538,22 @@ function init() {
   };
   $("vol").onchange = saveState;
 
+  // menu tabs
+  document.querySelectorAll(".tab").forEach((b) => (b.onclick = () => { state.settings.menuTab = b.dataset.tab; saveState(); renderMenu(); }));
+
+  // "Names" switches on every fretboard
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest('[data-toggle="names"]');
+    if (!b) return;
+    state.settings.showNames = state.settings.showNames === false;
+    saveState(); updateTagButtons(); rerenderCurrent();
+  });
+
   // training
   $("trPrev").onclick = () => trainMove(-1);
   $("trNext").onclick = () => trainMove(1);
   $("trReplay").onclick = () => { const p = train.list[train.i]; Sound.trainNote(midiOf(p.s, p.f)); };
-  $("trMenu").onclick = openMenu;
+  $("trMenu").onclick = () => openMenu("notes");
   $("trFlash").onclick = () => startFlash(train.level.id);
   $("trQuiz").onclick = () => startQuiz(train.level.id);
 
@@ -1617,17 +2563,34 @@ function init() {
   $("flQuiz").onclick = () => startQuiz(flash.level.id);
   $("flBoard").addEventListener("click", () => { if (!flash.revealed) flashReveal(); });
 
-  // quiz
-  $("qzForm").addEventListener("submit", (e) => { e.preventDefault(); submitAnswer(); });
-  $("qzKeys").addEventListener("pointerdown", (e) => { if (e.target.closest(".key")) e.preventDefault(); }); // keep phone keyboard closed
-  $("qzKeys").addEventListener("click", (e) => { const k = e.target.closest(".key"); if (k) keyPress(k.dataset.k); });
-  $("qzQuit").onclick = openMenu;
+  // note quiz
+  $("qzQuit").onclick = () => openMenu("notes");
+
+  // lessons
+  $("lsPrev").onclick = () => lessonMove(-1);
+  $("lsNext").onclick = () => lessonMove(1);
+  $("lsPlay").onclick = lessonPlay;
+  $("lsMenu").onclick = () => openMenu(lesson.cfg && lesson.cfg.tab);
+  $("lsGo").onclick = () => lesson.cfg.onGo();
+
+  // scale quiz
+  const keep = (e) => { if (e.target.closest(".choice")) e.preventDefault(); };
+  $("sqChoices").addEventListener("pointerdown", keep);
+  $("sqChoices").addEventListener("mousedown", keep);
+  $("sqChoices").addEventListener("click", (e) => {
+    const b = e.target.closest(".choice");
+    if (!b || b.disabled) return;
+    if (sq.q.type === "b") toggleAcc(b.dataset.v); else submitScale(b.dataset.v);
+  });
+  $("sqSubmit").onclick = () => submitScale();
+  $("sqReplay").onclick = sqPlay;
+  $("sqQuit").onclick = () => openMenu("scales");
 
   // results
-  $("rsMenu").onclick = openMenu;
-  $("rsTrain").onclick = () => quiz.level && startTraining(quiz.level.id);
-  $("rsRetry").onclick = () => startQuiz(quiz.mode === "review" ? "review" : quiz.level.id);
-  $("rsNext").onclick = () => quiz.level && startTraining(quiz.level.id + 1);
+  $("rsMenu").onclick = () => openMenu(resultsCfg && resultsCfg.tab);
+  $("rsTrain").onclick = () => resultsCfg && resultsCfg.train && resultsCfg.train();
+  $("rsRetry").onclick = () => resultsCfg && resultsCfg.retry();
+  $("rsNext").onclick = () => resultsCfg && resultsCfg.next && resultsCfg.next();
 
   // stats & settings
   $("stReset").onclick = onReset;
@@ -1635,8 +2598,8 @@ function init() {
     seg.addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;
       const key = seg.dataset.setting;
-      state.settings[key] = key === "lefty" ? b.dataset.v === "true" : b.dataset.v;
-      saveState(); renderSettings();
+      state.settings[key] = key === "lefty" || key === "showNames" ? b.dataset.v === "true" : b.dataset.v;
+      saveState(); updateTagButtons(); renderSettings();
     });
   });
   $("setTest").onclick = () => {
@@ -1645,9 +2608,15 @@ function init() {
     setTimeout(() => Sound.chord(55), 900);
   };
 
-  // keyboard shortcuts
+  // keyboard
   document.addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "Escape" && currentView !== "menu") {
+      openMenu(currentView === "squiz" || (currentView === "lesson" && lesson.cfg && lesson.cfg.tab === "scales") ? "scales" : undefined);
+      return;
+    }
+    if (currentView === "quiz") { if (notePad.handleKey(e)) e.preventDefault(); return; }
+    if (currentView === "squiz") { if (scaleKeyDown(e)) e.preventDefault(); return; }
     // a focused button already handles Enter/Space itself
     const onButton = e.target.closest && e.target.closest("button");
     if (onButton && (e.key === "Enter" || e.key === " ")) return;
@@ -1655,13 +2624,13 @@ function init() {
       if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); trainMove(1); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); trainMove(-1); }
       else if (e.key === "r" || e.key === "R") $("trReplay").click();
-    } else if (currentView === "quiz") {
-      // Enter while locked (input disabled → form can't submit) skips the pause
-      if (e.key === "Enter" && quiz.locked) { e.preventDefault(); submitAnswer(); }
+    } else if (currentView === "lesson") {
+      if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); lessonMove(1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); lessonMove(-1); }
+      else if (e.key === "r" || e.key === "R" || e.key === "p" || e.key === "P") lessonPlay();
     } else if (currentView === "flash") {
       if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!flash.revealed) flashReveal(); }
     }
-    if (e.key === "Escape" && currentView !== "menu") openMenu();
   });
 
   // unlock audio on the first gesture (required by mobile browsers)
@@ -1677,11 +2646,16 @@ function init() {
   });
 
   updateSoundUI();
+  updateTagButtons();
   openMenu();
 }
 
 // Small hook for automated tests / console tinkering.
-window.MFT = { parseAnswer, judge, pcOf, midiOf, noteName, hintFor, synthPluck, LEVELS, get state() { return state; } };
+window.MFT = {
+  parseAnswer, judge, pcOf, midiOf, noteName, hintFor, synthPluck, LEVELS,
+  scaleNames, keyAccidentals, homeRun, scaleRun, placements, SCALE_LEVELS, KEY_ORDER, naturalPositions,
+  get state() { return state; }, get sq() { return sq; },
+};
 
 init();
 </script>
