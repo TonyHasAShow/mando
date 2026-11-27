@@ -386,6 +386,41 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;font-family:var(--f-mo
 .bd-step.w{fill:#45c2b7}
 .bd-step.h{fill:#f08356}
 
+/* ---------- v2.1: dashboard home ---------- */
+.nextup{border-left:6px solid var(--orange);display:flex;flex-direction:column;gap:12px}
+.next-main{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.next-title{font-family:var(--f-display);font-weight:600;font-size:32px;letter-spacing:.04em;text-transform:uppercase;line-height:1.1;margin-top:6px}
+.next-desc{color:var(--ink-2);margin-top:4px;max-width:70ch}
+.next-actions .btn{min-width:130px}
+.status-strip{display:flex;flex-wrap:wrap;gap:10px 0;border-top:1px solid var(--panel-edge);padding-top:12px}
+.status-strip > div{padding-right:22px;margin-right:22px;border-right:1px solid var(--panel-edge)}
+.status-strip > div:last-child{border-right:0;margin-right:0}
+.status-strip .v{font-family:var(--f-mono);font-size:21px;font-weight:700;line-height:1.2}
+.next-also{font-size:13.5px;color:var(--ink-2);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.linkbtn{background:none;border:0;padding:4px 0;cursor:pointer;font-family:var(--f-mono);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+.tracks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--gap);margin-top:var(--gap)}
+.tracks > .panel{margin-top:0}
+.timeline{position:relative;display:flex;justify-content:space-between;align-items:center;margin:20px 0 4px}
+.timeline::before{content:"";position:absolute;left:18px;right:18px;top:50%;height:2px;margin-top:-1px;background:var(--grey)}
+.tl-node{position:relative;z-index:1;background:none;border:0;padding:0;cursor:pointer;flex:0 0 auto;touch-action:manipulation}
+.tl-dot{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  font-family:var(--f-mono);font-weight:700;font-size:12.5px;background:var(--panel);border:2px solid var(--grey);color:var(--grey-2);transition:transform .12s}
+.tl-node:hover .tl-dot{transform:scale(1.08)}
+.tl-node.open .tl-dot{border-color:var(--orange);color:var(--orange)}
+.tl-node.passed .tl-dot{background:var(--teal);border-color:var(--teal);color:#fff}
+.tl-node.next .tl-dot{background:var(--orange);border-color:var(--orange);color:#fff;box-shadow:0 0 0 5px var(--orange-soft),0 0 12px rgba(228,96,42,.5)}
+.tl-node.special .tl-dot{border-style:dashed}
+.tl-node.sel .tl-dot{outline:2px solid var(--ink);outline-offset:3px}
+.tl-node:focus-visible .tl-dot{outline:2px solid var(--teal);outline-offset:3px}
+.tl-detail{border-top:1px solid var(--panel-edge);margin-top:16px;padding-top:12px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;min-height:112px}
+.tl-detail .d-name{font-family:var(--f-display);font-weight:600;font-size:19px;letter-spacing:.04em;margin-top:2px}
+.tl-detail .d-desc{font-size:13.5px;color:var(--ink-2);margin-top:3px;max-width:52ch}
+.tl-detail .d-meta{font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;color:var(--ink-2);margin-top:6px;text-transform:uppercase}
+.tl-detail .row .btn{min-width:96px}
+.quick{margin-top:var(--gap)}
+.quick-row{display:grid;grid-template-columns:2fr 1.4fr 1fr 1fr;gap:10px;margin-top:8px}
+#view-menu > .panel + .tracks{margin-top:var(--gap)}
+
 /* ---------- responsive ---------- */
 @media (max-width:860px){
   .briefing{grid-template-columns:1fr}
@@ -430,6 +465,27 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;font-family:var(--f-mo
   .lesson-text{font-size:15px}
   .shortcut{display:none}
 }
+@media (max-width:860px){
+  .tracks{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:600px){
+  .next-title{font-size:23px}
+  .next-actions{width:100%}
+  .next-actions .btn{flex:1;min-width:0}
+  .status-strip > div{padding-right:12px;margin-right:12px}
+  .status-strip .v{font-size:17px}
+  .tl-dot{width:25px;height:25px;font-size:9.5px;border-width:2px}
+  .tl-node.sel .tl-dot{outline-offset:2px}
+  .next-desc{display:none}
+  .status-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}
+  .status-strip > div{border-right:0;padding-right:0;margin-right:0}
+  .timeline::before{left:14px;right:14px}
+  .tl-node.next .tl-dot{box-shadow:0 0 0 3px var(--orange-soft)}
+  .tl-detail{min-height:0}
+  .tl-detail .row{width:100%}
+  .tl-detail .row .btn{flex:1}
+  .quick-row{grid-template-columns:1fr 1fr}
+}
 </style>
 </head>
 <body>
@@ -462,11 +518,13 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;font-family:var(--f-mo
      VIEW: MENU (level select)
      ================================================================ -->
 <section class="view" id="view-menu">
-  <div class="panel briefing">
+
+  <!-- first-run instructions (reopen with the "?" button) -->
+  <div class="panel briefing" id="helpPanel" hidden>
     <div>
       <div class="label">Mission briefing</div>
-      <h1 class="h1">Learn the neck, one sector at a time</h1>
-      <p class="muted">Each level starts with a <b>training</b> run that walks you through every position and plays the note three times. Then a <b>20-question quiz</b>: a circle marks a string and fret, you tap the note. Score 90% to unlock the next level. The <b>Major scales</b> tab teaches keys the same way.</p>
+      <h1 class="h1">Learn the neck, then the keys</h1>
+      <p class="muted">Two tracks. <b>Fretboard notes</b>: train each sector of the neck, then a 20-question quiz where a circle marks a string and fret and you tap the note. <b>Major scales</b>: learn the formula, then one key per level. Score 90% to unlock the next level. "Next up" always points to where you left off.</p>
     </div>
     <div>
       <div class="label">How to answer</div>
@@ -476,19 +534,49 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;font-family:var(--f-mo
         <span class="k">Keyboard</span><span>A–G, <span class="mono">#</span> or <span class="mono">S</span> = sharp, <span class="mono">B</span> right after a letter = flat.</span>
         <span class="k">Enter ⏎</span><span>Submit, or skip the pause after an answer.</span>
       </div>
+      <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn small dark" id="helpClose">Got it</button></div>
     </div>
   </div>
-  <div class="tabs" role="tablist">
-    <button class="tab" data-tab="notes" role="tab">Fretboard notes</button>
-    <button class="tab" data-tab="scales" role="tab">Major scales</button>
+
+  <!-- next up -->
+  <div class="panel nextup">
+    <div class="next-main">
+      <div style="min-width:0">
+        <div class="label row" style="gap:8px"><span class="led on" id="nxLed"></span><span>Next up · <span id="nxTrack"></span></span></div>
+        <div class="next-title" id="nxTitle"></div>
+        <div class="next-desc" id="nxDesc"></div>
+      </div>
+      <div class="row next-actions" id="nxActions"></div>
+    </div>
+    <div class="status-strip" id="nxStatus"></div>
+    <div class="next-also" id="nxAlso"></div>
   </div>
-  <div id="tab-notes">
-    <p class="section-note">New here? Start with <b>Natural notes</b>: it maps A–G across the whole neck, which makes the sharps and flats easy to find later. It's always open.</p>
-    <div class="levels" id="levelGrid"></div>
+
+  <!-- the two tracks as mission timelines -->
+  <div class="tracks">
+    <div class="panel track">
+      <div class="spread"><div class="label">Track A</div><div class="label" id="tkNotesSum"></div></div>
+      <div class="h2">Fretboard notes</div>
+      <div class="timeline" id="tlNotes" role="list"></div>
+      <div class="tl-detail" id="tdNotes"></div>
+    </div>
+    <div class="panel track">
+      <div class="spread"><div class="label">Track B</div><div class="label" id="tkScalesSum"></div></div>
+      <div class="h2">Major scales</div>
+      <div class="timeline" id="tlScales" role="list"></div>
+      <div class="tl-detail" id="tdScales"></div>
+    </div>
   </div>
-  <div id="tab-scales" hidden>
-    <p class="section-note">Start with the formula lesson, then learn one key per level in circle-of-fifths order: C, G, D, A, E, then F, B♭, E♭. Quizzes mix naming the key, its sharps/flats, and a missing note. The last two levels hide the root, then the note names.</p>
-    <div class="levels" id="scaleGrid"></div>
+
+  <!-- quick practice -->
+  <div class="panel quick">
+    <div class="label">Quick practice</div>
+    <div class="quick-row">
+      <button class="btn primary" id="qpReview">Review weak spots</button>
+      <button class="btn dark" id="qpFlash">Flash drill</button>
+      <button class="btn" id="qpStats">Stats</button>
+      <button class="btn" id="qpHelp" title="How to answer">? Help</button>
+    </div>
   </div>
 </section>
 
@@ -1399,92 +1487,177 @@ function updateTagButtons() {
 const isTouch = () => window.matchMedia("(pointer: coarse)").matches;
 
 /* =====================================================================
-   6a. MENU  (two tabs: fretboard notes · major scales)
+   6a. HOME (dashboard)
+   "Next up" card · two track timelines with a detail panel · quick practice
    ===================================================================== */
 const pad2 = (n) => String(n).padStart(2, "0");
+const menuSel = { notes: null, scales: null }; // selected node per track
 
-function fretTicks(frets) {
-  return `<div class="ticks">${[...Array(MAX_FRET + 1).keys()].map((f) => `<i class="${frets.includes(f) ? "on" : ""}"></i>`).join("")}</div>
-    <div class="ticks-legend"><span>0</span><span>5</span><span>10</span><span>15</span></div>`;
+/** Next unpassed item on each track (null when everything is passed). */
+function nextNotes() {
+  if (!state.passed.N) return "N";
+  const L = LEVELS.find((L) => !state.passed[L.id]);
+  return L ? L.id : null;
 }
-function keyTicks(keys, newKey) {
-  return `<div class="keyticks">${KEY_ORDER.map((k) => `<span class="${k === newKey ? "new" : keys.includes(k) ? "on" : ""}">${pretty(k)}</span>`).join("")}</div>`;
+function nextScales() {
+  const i = SCALE_LEVELS.findIndex((lv) => !state.scale.passed[lv.id]);
+  return i < 0 ? null : i;
 }
 
-/** One level card. actions: [{label, cls, fn}] */
-function levelCard(o) {
-  const card = document.createElement("div");
-  card.className = "panel lvl" + (o.locked ? " locked" : "") + (o.passed ? " passed" : "") + (o.special ? " special" : "");
-  card.innerHTML = `
-    <div class="lvl-top"><span class="lvl-num">${o.num}</span>
-      <span class="led ${o.led !== undefined ? o.led : o.locked ? "" : o.passed ? "ok" : "on"}"></span></div>
-    <div class="lvl-code">${o.code}</div>
-    <div class="lvl-name">${o.name}</div>
-    ${o.ticks || ""}
-    <div class="lvl-best">${o.status}</div>
-    <div class="lvl-actions"></div>
-    <div class="lock-note">${o.lockNote || ""}</div>`;
-  const box = card.querySelector(".lvl-actions");
-  for (const a of o.actions) {
+/** Everything the UI needs to show one item of a track. */
+function itemInfo(track, id) {
+  if (track === "notes") {
+    if (id === "N") return {
+      dot: "N", code: "Natural notes · always open", name: NATURAL.name,
+      desc: "All the natural notes A–G from the nut to fret 15. The map that makes sharps and flats easy to find.",
+      passed: !!state.passed.N, best: state.best.N, locked: false,
+      actions: [{ label: "Train", cls: "teal", fn: startNaturalLesson }, { label: "Quiz", fn: () => startQuiz("N") }],
+    };
+    if (id === "RV") return {
+      dot: "RV", special: true, code: "Review mode", name: "All unlocked positions",
+      desc: "20 questions from every level you've unlocked. Your weakest positions come up most often.",
+      passed: false, locked: false, noBest: true,
+      actions: [{ label: "Start review", cls: "primary", fn: () => startQuiz("review") }],
+    };
+    const L = levelById(id);
+    return {
+      dot: String(L.id), code: `Level ${pad2(L.id)} · ${L.code}`, name: L.name, desc: L.intro,
+      passed: !!state.passed[L.id], best: state.best[L.id], locked: L.id > state.unlocked,
+      lockNote: `Locked · score 90% on level ${pad2(L.id - 1)} to unlock`,
+      actions: [{ label: "Train", cls: "teal", fn: () => startTraining(L.id) }, { label: "Quiz", fn: () => startQuiz(L.id) }],
+    };
+  }
+  const i = id, lv = SCALE_LEVELS[i];
+  const dots = { lesson: "S0", scrambled: "♯?", shape: "• •" };
+  const desc = {
+    lesson: "Whole and half steps, the W-W-H-W-W-W-H formula, the two-string mandolin shape, and the circle of fifths.",
+    keys: lv.newKey ? `${pretty(lv.newKey || "C")} major has ${sigText(lv.newKey)}. Quiz covers ${lv.keys.map(pretty).join(", ")}.` : "",
+    scrambled: "Scales start on a random note, so you name the key from its sharps and flats.",
+    shape: "Dots and sound only, anywhere on the neck. Find the root, name the key.",
+  }[lv.kind];
+  return {
+    dot: dots[lv.kind] || pretty(lv.newKey), special: lv.kind === "scrambled" || lv.kind === "shape",
+    code: i === 0 ? "Scales · lesson" : `Scales · ${pad2(i)} · ${lv.code}`, name: lv.name, desc,
+    passed: !!state.scale.passed[lv.id], best: state.scale.best[lv.id], noBest: lv.kind === "lesson",
+    locked: i > state.scale.unlocked,
+    lockNote: i === 0 ? "" : i === 1 ? "Locked · finish the formula lesson first" : `Locked · score 90% on ${SCALE_LEVELS[i - 1].name} to unlock`,
+    actions: lv.kind === "lesson"
+      ? [{ label: state.scale.passed.S0 ? "Review lesson" : "Start lesson", cls: "teal", fn: () => startScaleTraining(0) }]
+      : [{ label: lv.kind === "keys" ? "Train" : "Briefing", cls: "teal", fn: () => startScaleTraining(i) }, { label: "Quiz", fn: () => startScaleQuiz(i) }],
+  };
+}
+
+function actionButtons(box, actions, big) {
+  box.innerHTML = "";
+  for (const a of actions) {
     const b = document.createElement("button");
-    b.className = "btn " + (a.cls || "");
+    b.className = "btn " + (a.cls || "") + (big ? "" : " small");
     b.textContent = a.label;
     b.onclick = a.fn;
     box.appendChild(b);
   }
-  return card;
 }
-const bestText = (passed, best) => (passed ? "PASSED · " : "") + "BEST " + (best !== undefined ? best + "%" : "—");
+
+function renderTrack(track) {
+  const ids = track === "notes" ? ["N", ...LEVELS.map((L) => L.id), "RV"] : SCALE_LEVELS.map((_, i) => i);
+  const next = track === "notes" ? nextNotes() : nextScales();
+  if (menuSel[track] === null || !ids.includes(menuSel[track])) menuSel[track] = next !== null ? next : ids[0];
+  const tl = $(track === "notes" ? "tlNotes" : "tlScales");
+  tl.innerHTML = "";
+  for (const id of ids) {
+    const info = itemInfo(track, id);
+    const b = document.createElement("button");
+    b.className = "tl-node" + (info.locked ? " locked" : info.passed ? " passed" : " open") +
+      (id === next ? " next" : "") + (id === menuSel[track] ? " sel" : "") + (info.special ? " special" : "");
+    b.setAttribute("role", "listitem");
+    b.title = `${info.code} · ${info.name}`;
+    b.innerHTML = `<span class="tl-dot">${info.dot}</span>`;
+    b.onclick = () => { menuSel[track] = id; renderTrack(track); };
+    tl.appendChild(b);
+  }
+  // detail for the selected node
+  const info = itemInfo(track, menuSel[track]);
+  const box = $(track === "notes" ? "tdNotes" : "tdScales");
+  const status = info.locked ? "Locked" : info.passed ? "Passed" : menuSel[track] === next ? "Next up" : "Open";
+  box.innerHTML = `<div style="min-width:0;flex:1 1 260px">
+      <div class="label">${info.code}</div>
+      <div class="d-name">${info.name}</div>
+      <div class="d-desc">${info.desc}</div>
+      <div class="d-meta">${info.locked ? info.lockNote : status + (info.noBest ? "" : " · Best " + (info.best !== undefined ? info.best + "%" : "—"))}</div>
+    </div><div class="row"></div>`;
+  if (!info.locked) actionButtons(box.querySelector(".row"), info.actions, false);
+
+  // summary in the track header
+  if (track === "notes") $("tkNotesSum").textContent = `${LEVELS.filter((L) => state.passed[L.id]).length}/${LEVELS.length} levels`;
+  else $("tkScalesSum").textContent = `${SCALE_LEVELS.slice(1).filter((lv) => state.scale.passed[lv.id]).length}/${SCALE_LEVELS.length - 1} levels`;
+}
 
 function renderMenu() {
-  const tab = state.settings.menuTab === "scales" ? "scales" : "notes";
-  document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
-  $("tab-notes").hidden = tab !== "notes";
-  $("tab-scales").hidden = tab !== "scales";
+  $("helpPanel").hidden = !!state.settings.seenHelp;
 
-  // --- fretboard notes ---
-  const grid = $("levelGrid");
-  grid.innerHTML = "";
-  grid.appendChild(levelCard({
-    num: "N", code: NATURAL.code, name: NATURAL.name, ticks: fretTicks([0, 2, 3, 5, 7, 8, 10, 12, 14, 15]),
-    passed: !!state.passed.N, status: bestText(!!state.passed.N, state.best.N) + " · ALWAYS OPEN",
-    actions: [{ label: "Train", cls: "teal", fn: startNaturalLesson }, { label: "Quiz", fn: () => startQuiz("N") }],
-  }));
-  for (const L of LEVELS) {
-    grid.appendChild(levelCard({
-      num: pad2(L.id), code: L.code, name: L.name, ticks: fretTicks(L.frets),
-      locked: L.id > state.unlocked, passed: !!state.passed[L.id], status: bestText(!!state.passed[L.id], state.best[L.id]),
-      lockNote: `LOCKED · score 90% on level ${pad2(L.id - 1)}`,
-      actions: [{ label: "Train", cls: "teal", fn: () => startTraining(L.id) }, { label: "Quiz", fn: () => startQuiz(L.id) }],
-    }));
+  // --- next up: the last-used track first, the other one as a secondary link ---
+  const nn = nextNotes(), ns = nextScales();
+  const prefer = state.settings.menuTab === "scales" ? "scales" : "notes";
+  const order = prefer === "scales" ? [["scales", ns], ["notes", nn]] : [["notes", nn], ["scales", ns]];
+  const avail = order.filter(([, id]) => id !== null);
+  const trackName = { notes: "Fretboard notes", scales: "Major scales" };
+  if (avail.length) {
+    const [t, id] = avail[0];
+    const info = itemInfo(t, id);
+    $("nxTrack").textContent = trackName[t];
+    $("nxTitle").textContent = (t === "notes" && id !== "N" ? `Level ${pad2(id)} · ` : "") + info.name;
+    $("nxDesc").textContent = info.desc;
+    actionButtons($("nxActions"), info.actions, true);
+    $("nxLed").className = "led on";
+    const also = $("nxAlso");
+    also.innerHTML = "";
+    if (avail[1]) {
+      const [t2, id2] = avail[1], i2 = itemInfo(t2, id2);
+      also.innerHTML = `<span>Also waiting on ${trackName[t2]}: <b>${i2.name}</b></span>`;
+      const go = document.createElement("button");
+      go.className = "linkbtn";
+      go.textContent = "Switch ▸";
+      go.onclick = () => { state.settings.menuTab = t2; saveState(); renderMenu(); };
+      also.appendChild(go);
+    }
+  } else {
+    $("nxTrack").textContent = "All tracks";
+    $("nxTitle").textContent = "Every level complete";
+    $("nxDesc").textContent = "Keep it sharp: review your weak spots, or replay any level from the timelines below.";
+    actionButtons($("nxActions"), [{ label: "Review weak spots", cls: "primary", fn: () => startQuiz("review") }], true);
+    $("nxLed").className = "led ok";
+    $("nxAlso").innerHTML = "";
   }
-  grid.appendChild(levelCard({
-    num: "RV", code: "REVIEW MODE", name: "All unlocked positions", special: true, led: "amber",
-    ticks: fretTicks(reviewPositions().map((p) => p.f)), status: "WEAK SPOTS COME UP MORE OFTEN",
-    actions: [{ label: "Start review", cls: "primary", fn: () => startQuiz("review") }, { label: "Stats", cls: "dark", fn: openStats }],
-  }));
 
-  // --- major scales ---
-  const sg = $("scaleGrid");
-  sg.innerHTML = "";
-  SCALE_LEVELS.forEach((lv, i) => {
-    const passed = !!state.scale.passed[lv.id];
-    const actions = lv.kind === "lesson"
-      ? [{ label: passed ? "Review lesson" : "Start lesson", cls: "teal", fn: () => startScaleTraining(i) }]
-      : [{ label: lv.kind === "keys" ? "Train" : "Briefing", cls: "teal", fn: () => startScaleTraining(i) },
-         { label: "Quiz", fn: () => startScaleQuiz(i) }];
-    sg.appendChild(levelCard({
-      num: lv.kind === "lesson" ? "S0" : pad2(i), code: lv.code, name: lv.name,
-      ticks: lv.kind === "lesson" ? `<div class="muted" style="font-size:13.5px;margin:4px 0">Whole &amp; half steps · W-W-H-W-W-W-H · the mandolin shape · circle of fifths</div>` : keyTicks(lv.keys, lv.newKey),
-      locked: i > state.scale.unlocked, passed,
-      status: lv.kind === "lesson" ? (passed ? "COMPLETE" : "START HERE") : bestText(passed, state.scale.best[lv.id]),
-      lockNote: i === 0 ? "" : i === 1 ? "LOCKED · finish the formula lesson" : `LOCKED · score 90% on ${SCALE_LEVELS[i - 1].name}`,
-      actions,
-    }));
-  });
+  // --- status strip ---
+  let c = 0, t = 0;
+  const perPc = Array.from({ length: 12 }, () => ({ c: 0, t: 0 }));
+  for (const k in state.pos) {
+    const [s, f] = k.split("-").map(Number), p = state.pos[k];
+    c += p.c; t += p.t;
+    perPc[pcOf(s, f)].c += p.c; perPc[pcOf(s, f)].t += p.t;
+  }
+  const weak = perPc.map((p, pc) => ({ pc, acc: p.t >= 3 ? p.c / p.t : null }))
+    .filter((x) => x.acc !== null && x.acc < 0.9).sort((a, b) => a.acc - b.acc).slice(0, 2)
+    .map((x) => noteShort(x.pc)).join(", ");
+  const sk = Object.values(state.scale.keys);
+  const sc = sk.reduce((a, p) => a + p.c, 0), st = sk.reduce((a, p) => a + p.t, 0);
+  $("nxStatus").innerHTML = [
+    ["Notes levels", `${LEVELS.filter((L) => state.passed[L.id]).length}/${LEVELS.length}`],
+    ["Naturals", state.passed.N ? "✓" : "—"],
+    ["Scale levels", `${SCALE_LEVELS.slice(1).filter((lv) => state.scale.passed[lv.id]).length}/${SCALE_LEVELS.length - 1}`],
+    ["Note accuracy", t ? Math.round((c / t) * 100) + "%" : "—"],
+    ["Scale accuracy", st ? Math.round((sc / st) * 100) + "%" : "—"],
+    ["Weakest notes", weak || "—"],
+  ].map(([k, v]) => `<div><div class="label">${k}</div><div class="v">${v}</div></div>`).join("");
+
+  renderTrack("notes");
+  renderTrack("scales");
 }
+
 function openMenu(tab) {
   if (tab === "notes" || tab === "scales") { state.settings.menuTab = tab; saveState(); }
+  menuSel.notes = null; menuSel.scales = null; // re-focus each timeline on its next item
   show("menu");
   renderMenu();
 }
@@ -1495,6 +1668,7 @@ function openMenu(tab) {
 const train = { level: null, list: [], i: 0 };
 
 function startTraining(levelId) {
+  state.settings.menuTab = "notes";
   const L = levelById(levelId);
   train.level = L;
   train.list = positionsFor(L.trainFrets || L.frets);
@@ -1684,6 +1858,7 @@ function quizTitles() {
 
 /** which: a level id, "N" (natural notes) or "review" */
 function startQuiz(which) {
+  state.settings.menuTab = "notes";
   quiz.mode = which === "review" ? "review" : which === "N" ? "natural" : "level";
   quiz.level = quiz.mode === "level" ? levelById(which) : null;
   quiz.list = quiz.mode === "review" ? reviewPositions() : quiz.mode === "natural" ? naturalPositions() : positionsFor(quiz.level.frets);
@@ -1895,6 +2070,7 @@ function lessonMove(d) {
 
 /* ---------- natural notes training: one string at a time, then the whole map ---------- */
 function startNaturalLesson() {
+  state.settings.menuTab = "notes";
   const all = naturalPositions();
   const steps = [];
   for (let s = 0; s < 4; s++) {
@@ -2054,6 +2230,7 @@ const SCALE_LEVELS = [
 const scaleCode = (i) => (i === 0 ? "Scales · lesson" : `Scales · ${pad2(i)} · ${SCALE_LEVELS[i].code}`);
 
 function startScaleTraining(i) {
+  state.settings.menuTab = "scales";
   const lv = SCALE_LEVELS[i];
   const base = { code: scaleCode(i) + " · Training", name: lv.name, tab: "scales", goLabel: "Start quiz ▸", onGo: () => startScaleQuiz(i) };
   if (lv.kind === "lesson") return startLesson({ ...base, code: "Scales · Lesson", steps: formulaSteps(), goLabel: "Complete ▸ C major", onGo: completeFormula, doneMsg: "That's the whole idea. Next: C major." });
@@ -2195,6 +2372,7 @@ const ACC_CHOICES = ["F#", "C#", "G#", "D#", "A#", "Bb", "Eb", "Ab", "Db", "none
 const sq = { idx: 0, lv: null, i: 0, correct: 0, results: [], q: null, locked: false, miss: {}, lastKey: null, sel: new Set(), active: -1, revealed: false };
 
 function startScaleQuiz(i) {
+  state.settings.menuTab = "scales";
   Object.assign(sq, { idx: i, lv: SCALE_LEVELS[i], i: 0, correct: 0, results: [], q: null, locked: false, miss: {}, lastKey: null });
   show("squiz");
   $("sqCode").textContent = scaleCode(i) + " · Quiz";
@@ -2538,8 +2716,12 @@ function init() {
   };
   $("vol").onchange = saveState;
 
-  // menu tabs
-  document.querySelectorAll(".tab").forEach((b) => (b.onclick = () => { state.settings.menuTab = b.dataset.tab; saveState(); renderMenu(); }));
+  // home
+  $("helpClose").onclick = () => { state.settings.seenHelp = true; saveState(); $("helpPanel").hidden = true; };
+  $("qpHelp").onclick = () => { const h = $("helpPanel"); h.hidden = !h.hidden; if (!h.hidden) h.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  $("qpReview").onclick = () => startQuiz("review");
+  $("qpFlash").onclick = () => { const n = nextNotes(); startFlash(typeof n === "number" ? n : Math.max(1, Math.min(state.unlocked, LEVELS.length))); };
+  $("qpStats").onclick = openStats;
 
   // "Names" switches on every fretboard
   document.addEventListener("click", (e) => {
