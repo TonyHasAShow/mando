@@ -421,6 +421,28 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;font-family:var(--f-mo
 .quick-row{display:grid;grid-template-columns:2fr 1.4fr 1fr 1fr;gap:10px;margin-top:8px}
 #view-menu > .panel + .tracks{margin-top:var(--gap)}
 
+/* ---------- v3: Find Every Note ---------- */
+.gamecard{margin-top:var(--gap);display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;border-left:6px solid var(--teal)}
+.gamecard .d-desc,.mode-grid .d-desc{font-size:13.5px;color:var(--ink-2);margin-top:3px;max-width:60ch}
+.mode-grid .d-meta{font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;color:var(--ink-2);text-transform:uppercase}
+.game-actions{display:flex;gap:10px;flex-wrap:wrap}
+.game-actions .btn{min-width:130px}
+.game-stats{display:flex;gap:6px 22px;flex-wrap:wrap;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);margin-top:8px}
+.game-stats b{color:var(--ink)}
+.mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);margin-top:var(--gap)}
+.mode-grid > .panel{margin-top:0;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.pick-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-top:12px}
+.pick-grid .choice{min-height:74px;font-size:17px;line-height:1.15;padding:6px 2px}
+.pick-grid .choice small{margin-top:4px;font-size:9px;letter-spacing:.06em}
+.find-readouts{display:flex;gap:10px 30px;flex-wrap:wrap;align-items:flex-end;margin-top:10px}
+.find-readouts .v{font-family:var(--f-mono);font-size:22px;font-weight:700;line-height:1.15}
+.find-readouts .v.time{font-size:40px;line-height:1}
+.find-readouts .v.time.running{color:var(--orange)}
+#fdBoard.vertical{height:min(68vh,680px)}
+.bd-hit{fill:transparent;cursor:pointer}
+@media (hover:hover){.bd-hit:hover{fill:rgba(255,255,255,.07)}}
+.quick-row{grid-template-columns:1.6fr 1.2fr 1.2fr 1fr 1fr}
+
 /* ---------- responsive ---------- */
 @media (max-width:860px){
   .briefing{grid-template-columns:1fr}
@@ -467,6 +489,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;font-family:var(--f-mo
 }
 @media (max-width:860px){
   .tracks{grid-template-columns:minmax(0,1fr)}
+  .pick-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
 }
 @media (max-width:600px){
   .next-title{font-size:23px}
@@ -485,6 +508,14 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;font-family:var(--f-mo
   .tl-detail .row{width:100%}
   .tl-detail .row .btn{flex:1}
   .quick-row{grid-template-columns:1fr 1fr}
+  .quick-row .btn:first-child{grid-column:span 2}
+  .game-actions{width:100%}
+  .game-actions .btn{flex:1;min-width:0;padding:10px 8px}
+  .find-readouts{gap:8px 18px}
+  .find-readouts .v{font-size:17px}
+  .find-readouts .v.time{font-size:30px}
+  .pick-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .screen-tag .row > span:last-child{display:none}
 }
 </style>
 </head>
@@ -568,12 +599,28 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;font-family:var(--f-mo
     </div>
   </div>
 
+  <!-- game -->
+  <div class="panel gamecard">
+    <div style="min-width:0;flex:1 1 320px">
+      <div class="label">Game · timed</div>
+      <div class="h2" style="margin-top:2px">Find every note</div>
+      <div class="d-desc">The app names a note; tap every place it lives from the nut to fret 15. Wrong taps add 3 seconds.</div>
+      <div class="game-stats" id="gmStats"></div>
+    </div>
+    <div class="game-actions">
+      <button class="btn primary" id="gmRandom">Random note</button>
+      <button class="btn dark" id="gmRun">Run × 5</button>
+      <button class="btn" id="gmPick">Pick a note</button>
+    </div>
+  </div>
+
   <!-- quick practice -->
   <div class="panel quick">
     <div class="label">Quick practice</div>
     <div class="quick-row">
       <button class="btn primary" id="qpReview">Review weak spots</button>
       <button class="btn dark" id="qpFlash">Flash drill</button>
+      <button class="btn teal" id="qpFind">Find a note</button>
       <button class="btn" id="qpStats">Stats</button>
       <button class="btn" id="qpHelp" title="How to answer">? Help</button>
     </div>
@@ -738,7 +785,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;font-family:var(--f-mo
     <div class="gauges">
       <div class="gauge"><div class="label">Answers</div><div class="v" id="stTotal">0</div></div>
       <div class="gauge"><div class="label">Accuracy</div><div class="v" id="stAcc">—</div></div>
-      <div class="gauge"><div class="label">Levels passed</div><div class="v" id="stPassed">0/8</div></div>
+      <div class="gauge"><div class="label">Levels passed</div><div class="v" id="stPassed">0/10</div></div>
     </div>
   </div>
   <div class="panel">
@@ -754,6 +801,13 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;font-family:var(--f-mo
     <div class="rule"></div>
     <div class="label">By question type</div>
     <table class="lv" id="stTypes" style="margin-top:6px"></table>
+  </div>
+  <div class="panel">
+    <div class="spread">
+      <div class="label">Find every note · best time by note</div>
+      <div class="kv" id="stFindSum"></div>
+    </div>
+    <div class="bars" id="stFind"></div>
   </div>
   <div class="panel">
     <div class="label">Level log</div>
@@ -886,6 +940,67 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;font-family:var(--f-mo
   </div>
 </section>
 
+<!-- ================================================================
+     VIEW: GAME · FIND EVERY NOTE
+     ================================================================ -->
+<section class="view" id="view-find">
+  <div id="fdSetup">
+    <div class="panel">
+      <div class="label">Game</div>
+      <div class="h1">Find every note</div>
+      <p class="muted" style="margin:6px 0 0;max-width:80ch">The app names a note and starts the clock. Tap every place that note lives on the neck, from the nut to fret 15. Wrong taps add 3 seconds.</p>
+    </div>
+    <div class="mode-grid">
+      <div class="panel">
+        <div class="label">Mode 1</div>
+        <div class="h2">Random note</div>
+        <div class="d-desc">Any of the 12 notes, picked for you.</div>
+        <div class="d-meta" id="fdRandBest"></div>
+        <button class="btn primary" id="fdGoRandom">Start ▸</button>
+      </div>
+      <div class="panel">
+        <div class="label">Mode 2</div>
+        <div class="h2">Run × 5</div>
+        <div class="d-desc">Five different random notes back to back, one total time.</div>
+        <div class="d-meta" id="fdRunBest"></div>
+        <button class="btn dark" id="fdGoRun">Start run ▸</button>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:var(--gap)">
+      <div class="spread"><div><div class="label">Mode 3</div><div class="h2">Pick a note</div></div><span class="label">Your best time under each note</span></div>
+      <div class="pick-grid" id="fdPick"></div>
+    </div>
+  </div>
+
+  <div id="fdPlay" hidden>
+    <div class="panel">
+      <div class="stage-head">
+        <div>
+          <div class="label" id="fdMode"></div>
+          <div class="h1" id="fdTitle"></div>
+        </div>
+      </div>
+      <div class="find-readouts">
+        <div><div class="label" id="fdTimeLabel">Time</div><div class="v time" id="fdTime">0.0 s</div></div>
+        <div><div class="label">Found</div><div class="v" id="fdFound"></div></div>
+        <div><div class="label">Wrong taps</div><div class="v" id="fdWrong"></div></div>
+        <div><div class="label" id="fdBestLabel">Best</div><div class="v" id="fdBest"></div></div>
+      </div>
+      <div class="leds" id="fdLeds"></div>
+      <div class="screen">
+        <div class="screen-tag"><span>Fretboard display</span><span class="row"><button class="tag-btn" data-toggle="names" title="Show or hide the open-string names">Names</button><span>Mode: search</span></span></div>
+        <svg class="board" id="fdBoard" aria-label="Mandolin fretboard: tap the positions"></svg>
+      </div>
+      <div class="fb" id="fdFb"><span class="led big" id="fdFbLed"></span><span id="fdFbText"></span></div>
+      <div class="actions">
+        <button class="btn" id="fdQuit">◂ Modes</button>
+        <button class="btn dark" id="fdRestart">Restart</button>
+        <button class="btn primary grow" id="fdNext" hidden>Next note ▸</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 </main>
 <footer><span>MFT-1 · Mandolin fretboard trainer</span><span>Tuning G3 · D4 · A4 · E5 · frets 0–15</span></footer>
 
@@ -933,22 +1048,26 @@ function ordinal(n) {
    frets:      positions quizzed (all four strings at each fret)
    trainFrets: positions walked through in training (defaults to frets)   */
 const LEVELS = [
-  { id: 1, code: "LANDMARKS", name: "Frets 5 · 7 · 10", frets: [5, 7, 10],
-    intro: "Three anchor frets that unlock the whole neck. Fret 5 = the open note of the string below. Fret 7 = the open note of the string above. Fret 10 = a whole step under the 12th-fret octave." },
-  { id: 2, code: "OPEN STRINGS", name: "Fret 0", frets: [0],
-    intro: "The four open courses, tuned in fifths from low to high: G – D – A – E. Each is two strings tuned in unison." },
-  { id: 3, code: "FIRST POSITION", name: "Frets 1 – 4", frets: [1, 2, 3, 4],
-    intro: "Count half steps up from each open string. Remember: B→C and E→F are only one fret apart; every other natural note is two frets apart." },
-  { id: 4, code: "SECTOR 5–7", name: "Frets 5 – 7", frets: [5, 6, 7],
-    intro: "The full 5–7 block. Fret 6 sits between your fret 5 and fret 7 landmarks, so find it from either side." },
-  { id: 5, code: "SECTOR 8–10", name: "Frets 8 – 10", frets: [8, 9, 10],
-    intro: "Work outward from the 7th and 10th fret landmarks: fret 8 is one above 7, fret 9 is one below 10." },
-  { id: 6, code: "OCTAVE 11–12", name: "Frets 11 – 12", frets: [11, 12],
-    intro: "Fret 12 is the octave: the same note names as the open strings. Fret 11 is one half step below it." },
-  { id: 7, code: "UPPER NECK", name: "Frets 13 – 15", frets: [13, 14, 15],
-    intro: "Past the octave the neck repeats: frets 13, 14 and 15 have the same note names as frets 1, 2 and 3." },
-  { id: 8, code: "FULL NECK", name: "Frets 0 – 15 mixed", frets: [...Array(MAX_FRET + 1).keys()], trainFrets: [0, 5, 7, 10, 12],
-    intro: "Final exam: every position from the nut to the 15th fret. Training reviews the landmark frets 0 · 5 · 7 · 10 · 12 on every string." },
+  { id: 1, code: "LANDMARKS A", name: "Frets 0 · 5 · 10 · 12", frets: [0, 5, 10, 12],
+    intro: "Four anchors. Fret 0 is the open string (G – D – A – E, tuned in fifths). Fret 5 has the same name as the open string below it. Fret 12 is the octave: the open note again. Fret 10 is a whole step under that octave." },
+  { id: 2, code: "LANDMARKS B", name: "Frets 3 · 7 · 9", frets: [3, 7, 9],
+    intro: "Three more anchors, all on inlay dots. Fret 7 is exactly the pitch of the next open string up. Fret 3 matches the 10th fret of the string below. Fret 9 matches the 2nd fret of the string above." },
+  { id: 3, code: "RECAP", name: "All seven landmarks", frets: [0, 3, 5, 7, 9, 10, 12],
+    intro: "Both landmark sets together: frets 0 · 3 · 5 · 7 · 9 · 10 · 12. Training walks through all 28 positions; the flash drill is a good warm-up before the quiz." },
+  { id: 4, code: "FIRST POSITION", name: "Frets 1 – 4", frets: [1, 2, 3, 4],
+    intro: "Your hand at the nut. Fret 3 is a landmark you know; frets 1 and 2 count up from the open string, and fret 4 is one above fret 3. Remember: B→C and E→F are only one fret apart." },
+  { id: 5, code: "SECOND POSITION", name: "Frets 3 – 6", frets: [3, 4, 5, 6],
+    intro: "Slide up two frets. Frets 3 and 4 carry over from first position, fret 5 is a landmark, and fret 6 is the only new one: one above fret 5." },
+  { id: 6, code: "THIRD POSITION", name: "Frets 5 – 8", frets: [5, 6, 7, 8],
+    intro: "Frets 5 and 6 carry over from second position, fret 7 is a landmark, and fret 8 is new: one above fret 7." },
+  { id: 7, code: "FOURTH POSITION", name: "Frets 7 – 10", frets: [7, 8, 9, 10],
+    intro: "Frets 7 and 8 carry over from third position, and frets 9 and 10 are both landmarks. Nothing new to learn here, just a new place for your hand." },
+  { id: 8, code: "FIFTH POSITION", name: "Frets 9 – 12", frets: [9, 10, 11, 12],
+    intro: "Frets 9 and 10 carry over from fourth position, fret 12 is the octave, and fret 11 is new: one fret below the octave." },
+  { id: 9, code: "UPPER NECK", name: "Frets 11 – 15", frets: [11, 12, 13, 14, 15],
+    intro: "Frets 11 and 12 carry over from fifth position. Past the octave the neck repeats: frets 13, 14 and 15 are frets 1, 2 and 3, one octave higher." },
+  { id: 10, code: "WHOLE FRETBOARD", name: "Frets 0 – 15 mixed", frets: [...Array(MAX_FRET + 1).keys()], trainFrets: [0, 3, 5, 7, 9, 10, 12],
+    intro: "Final exam: every position from the nut to fret 15. Training reviews all seven landmarks (0 · 3 · 5 · 7 · 9 · 10 · 12) on every string." },
 ];
 const levelById = (id) => LEVELS.find((l) => l.id === id);
 
@@ -969,6 +1088,10 @@ function hintFor(s, f) {
   switch (f) {
     case 0:
       return `Open ${S} string. Mandolin courses are tuned in fifths, low to high: G – D – A – E.`;
+    case 3:
+      return below
+        ? `3rd fret on ${S} = ${nm}: exactly the same pitch as the 10th fret on the ${below} string, and two frets below your 5th-fret landmark.`
+        : `3rd fret on G = ${nm}: two frets below the 5th-fret C, on the first inlay dot.`;
     case 5:
       return below
         ? `5th fret on ${S} = ${nm}: the same note name as the open ${below} string below it, one octave higher.`
@@ -977,23 +1100,29 @@ function hintFor(s, f) {
       return above
         ? `7th fret on ${S} = ${nm}: exactly the same pitch as the open ${above} string. Neighbouring courses are a fifth (seven frets) apart.`
         : `7th fret on E = B: a perfect fifth above the open string, the note the next course would be tuned to.`;
+    case 9:
+      return above
+        ? `9th fret on ${S} = ${nm}: exactly the same pitch as the 2nd fret on the ${above} string, and two frets above your 7th-fret landmark.`
+        : `9th fret on E = ${nm}: two frets above the 7th-fret B, and three frets below the 12th-fret octave.`;
     case 10:
       return `10th fret on ${S} = ${nm}: a whole step (two frets) below the 12th-fret octave, ${S}.`;
     case 12:
       return `12th fret = open ${S}, one octave higher. From here the neck pattern starts over.`;
+    case 15:
+      return `15th fret = the 3rd fret, one octave higher: ${nm}. It's the last inlay dot.`;
   }
   if (f >= 13) {
     return `Fret ${f} is fret ${f - 12} plus an octave. Fret ${f - 12} on ${S} is ${nm}, so this is ${nm} too.`;
   }
-  if (f <= 4) {
+  if (f <= 2) {
     const seq = [];
     for (let i = 0; i <= f; i++) seq.push(noteShort(pcOf(s, i)));
     let txt = `Count ${f} half step${f > 1 ? "s" : ""} up from open ${S}: ${seq.join(" → ")}.`;
     if (crossesNaturalHalfStep(s, 0, f)) txt += " Note that B→C and E→F are only one fret apart.";
     return txt;
   }
-  // 6, 8, 9, 11: step from the nearest landmark
-  const from = { 6: 5, 8: 7, 9: 10, 11: 12 }[f];
+  // 4, 6, 8, 11: one fret from a landmark
+  const from = { 4: 3, 6: 5, 8: 7, 11: 12 }[f];
   const lname = noteShort(pcOf(s, from));
   const dir = f > from ? "above" : "below";
   let txt = `One fret ${dir} the ${ordinal(from)}-fret ${lname}: ${lname} → ${noteShort(pcOf(s, f))}.`;
@@ -1059,6 +1188,7 @@ function judge(tokens, pc) {
 const STORE_KEY = "mft1.progress.v1";
 function defaultState() {
   return {
+    notesV: 2,            // fretboard-notes level layout version (2 = 10 levels)
     unlocked: 1,          // highest unlocked level id
     best: {},             // levelId → best %
     passed: {},           // levelId → true
@@ -1066,7 +1196,29 @@ function defaultState() {
     settings: { muted: false, volume: 70, view: "player", lefty: false, layout: "auto", showNames: true, menuTab: "notes" },
     // major-scale track
     scale: { unlocked: 0, passed: {}, best: {}, keys: {}, types: {} },
+    // Find Every Note game: best seconds per pitch class, best 5-note run
+    find: { best: {}, runBest: null, plays: 0 },
   };
+}
+/**
+ * Version 1 had 8 different fretboard-note levels. Only two map cleanly onto
+ * the new 10: old 3 (frets 1–4) = new 4, and old 8 (whole neck) = new 10.
+ * Everything else on the notes track restarts at level 1. Natural notes,
+ * per-position accuracy and the scale track are untouched.
+ */
+function migrateNotesV1(s) {
+  const op = s.passed || {}, ob = s.best || {};
+  const passed = {}, best = {};
+  if (op.N) passed.N = true;
+  if (ob.N !== undefined) best.N = ob.N;
+  if (op[3]) passed[4] = true;
+  if (ob[3] !== undefined) best[4] = ob[3];
+  if (op[8]) passed[10] = true;
+  if (ob[8] !== undefined) best[10] = ob[8];
+  s.passed = passed;
+  s.best = best;
+  s.unlocked = op[8] ? 10 : 1;   // whole neck already passed → everything open
+  s.notesV = 2;
 }
 function loadState() {
   const d = defaultState();
@@ -1074,6 +1226,7 @@ function loadState() {
     const raw = localStorage.getItem(STORE_KEY);
     if (raw) {
       const s = JSON.parse(raw);
+      if (!s.notesV) migrateNotesV1(s);
       return {
         ...d, ...s,
         best: { ...(s.best || {}) },
@@ -1081,6 +1234,7 @@ function loadState() {
         pos: { ...(s.pos || {}) },
         settings: { ...d.settings, ...(s.settings || {}) },
         scale: { ...d.scale, ...(s.scale || {}) },
+        find: { ...d.find, ...(s.find || {}), best: { ...((s.find || {}).best || {}) } },
       };
     }
   } catch (e) { /* ignore corrupt or blocked storage */ }
@@ -1261,7 +1415,7 @@ function isVertical() {
   return window.innerWidth < 640 && window.innerHeight > window.innerWidth * 1.15;
 }
 
-function geometry() {
+function geometry(even = 0) {
   const v = isVertical();
   const lefty = !!state.settings.lefty;
   const g = v
@@ -1270,7 +1424,8 @@ function geometry() {
   g.nut = g.A0 + g.openW;
   // Real fret spacing (each fret 2^(-1/12) narrower), scaled so fret 15 fits.
   const K = 1 - Math.pow(2, -15.6 / 12);
-  g.fx = (n) => g.nut + (g.end - g.nut) * (1 - Math.pow(2, -n / 12)) / K;
+  // even > 0 blends real fret spacing toward equal spacing (used by the tapping game)
+  g.fx = (n) => g.nut + (g.end - g.nut) * ((1 - even) * (1 - Math.pow(2, -n / 12)) / K + even * (n / 15.6));
   g.fc = (f) => (f === 0 ? g.nut - g.openW / 2 : (g.fx(f - 1) + g.fx(f)) / 2);
   g.zw = (f) => (f === 0 ? g.openW : g.fx(f) - g.fx(f - 1));
   const W = g.neckC1 - g.neckC0, pad = W * 0.13;
@@ -1293,7 +1448,7 @@ function geometry() {
  * opt.heat   = true       draw the accuracy heatmap instead
  */
 function renderBoard(svg, opt = {}) {
-  const g = geometry();
+  const g = geometry(opt.even || 0);
   svg.innerHTML = "";
   svg.setAttribute("viewBox", g.v ? `0 0 ${g.C} ${g.len}` : `0 0 ${g.len} ${g.C}`);
   svg.classList.toggle("vertical", g.v);
@@ -1428,6 +1583,16 @@ function renderBoard(svg, opt = {}) {
       }
     }
   }
+
+  // invisible tap zones, one per string × fret (Find Every Note game)
+  if (opt.hit) {
+    for (let s = 0; s < 4; s++) for (let f = 0; f <= MAX_FRET; f++) {
+      const a1 = f === 0 ? g.A0 : g.fx(f - 1), a2 = f === 0 ? g.nut : g.fx(f);
+      const c = g.course(s);
+      const r = rect(a1, a2, c - g.sp / 2, c + g.sp / 2, "bd-hit");
+      r.dataset.s = s; r.dataset.f = f;
+    }
+  }
 }
 
 function heatColor(acc) {
@@ -1452,6 +1617,7 @@ function clearRunning() {
   timers.flash.forEach(clearTimeout); timers.flash = [];
   timers.seq.forEach(clearTimeout); timers.seq = [];
   if (timers.quiz) { clearTimeout(timers.quiz); timers.quiz = null; }
+  if (typeof fd !== "undefined" && fd.running) { fd.running = false; if (fd.raf) cancelAnimationFrame(fd.raf); }
   Sound.stopAll();
 }
 function show(view) {
@@ -1653,6 +1819,13 @@ function renderMenu() {
 
   renderTrack("notes");
   renderTrack("scales");
+
+  // game card
+  const fb = state.find.best, recs = Object.keys(fb);
+  const fastest = recs.length ? recs.reduce((a, b) => (fb[a] <= fb[b] ? a : b)) : null;
+  $("gmStats").innerHTML = `<span>Records <b>${recs.length}/12</b></span>` +
+    `<span>Fastest <b>${fastest !== null ? noteShort(+fastest) + " " + fmtTime(fb[fastest]) : "—"}</b></span>` +
+    `<span>Best run <b>${state.find.runBest ? fmtTime(state.find.runBest) : "—"}</b></span>`;
 }
 
 function openMenu(tab) {
@@ -2583,6 +2756,177 @@ function scaleKeyDown(e) {
 /* =====================================================================
    8a. STATS
    ===================================================================== */
+/* =====================================================================
+   10. GAME: FIND EVERY NOTE
+   The app names a pitch class; tap every place it lives on the neck
+   (frets 0–15, all four strings) against the clock. Wrong taps add time.
+   ===================================================================== */
+const FIND_PENALTY = 3, RUN_LEN = 5;
+const fd = {
+  mode: null, pc: null, targets: [], found: new Set(), order: [], wrong: 0, penalty: 0,
+  start: 0, elapsed: 0, running: false, done: false, raf: null, flash: null, flashT: null,
+  runList: [], runIdx: 0, runTotal: 0, runWrong: 0, lastPc: null,
+};
+
+function findTargets(pc) {
+  const out = [];
+  for (let s = 0; s < 4; s++) for (let f = 0; f <= MAX_FRET; f++) if (pcOf(s, f) === pc) out.push({ s, f, key: posKey(s, f) });
+  return out;
+}
+const fmtTime = (t) => (t < 60 ? t.toFixed(1) + " s" : `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`);
+function randomPc(exclude) {
+  let pc;
+  do { pc = Math.floor(Math.random() * 12); } while (pc === exclude);
+  return pc;
+}
+
+/* ---------- setup screen ---------- */
+function openFindSetup() {
+  show("find");
+  $("fdSetup").hidden = false;
+  $("fdPlay").hidden = true;
+  const best = state.find.best;
+  $("fdPick").innerHTML = PC_NAMES.map((n, pc) =>
+    `<button class="choice" data-pc="${pc}">${n.map(pretty).join("<br>")}<small>${best[pc] !== undefined ? fmtTime(best[pc]) : "no time"}</small></button>`).join("");
+  const times = Object.values(best);
+  $("fdRandBest").textContent = times.length ? `Fastest note: ${fmtTime(Math.min(...times))} · records ${times.length}/12` : "No records yet";
+  $("fdRunBest").textContent = state.find.runBest ? `Best run: ${fmtTime(state.find.runBest)}` : "No run yet";
+}
+
+/* ---------- rounds ---------- */
+function startFind(mode, pc) {
+  fd.mode = mode;
+  if (currentView !== "find") show("find");
+  $("fdSetup").hidden = true;
+  $("fdPlay").hidden = false;
+  if (mode === "run") {
+    fd.runList = [];
+    while (fd.runList.length < RUN_LEN) { const p = randomPc(); if (!fd.runList.includes(p)) fd.runList.push(p); }
+    fd.runIdx = 0; fd.runTotal = 0; fd.runWrong = 0;
+    startRound(fd.runList[0]);
+  } else {
+    startRound(mode === "random" ? randomPc(fd.lastPc) : pc);
+  }
+}
+function startRound(pc) {
+  timers.seq.forEach(clearTimeout); timers.seq = [];
+  if (fd.raf) cancelAnimationFrame(fd.raf);
+  Object.assign(fd, { pc, lastPc: pc, targets: findTargets(pc), found: new Set(), order: [], wrong: 0, penalty: 0, done: false, flash: null, elapsed: 0 });
+  $("fdMode").textContent = fd.mode === "run" ? `Game · Run · note ${fd.runIdx + 1} of ${RUN_LEN}` : fd.mode === "pick" ? "Game · Practice" : "Game · Random note";
+  $("fdTitle").textContent = "Find every " + noteName(pc);
+  $("fdTimeLabel").textContent = fd.mode === "run" ? "Run time" : "Time";
+  $("fdLeds").innerHTML = fd.targets.map(() => '<span class="led"></span>').join("");
+  $("fdNext").hidden = true;
+  $("fdTime").classList.add("running");
+  setFb("fd", "", `Tap every ${noteName(pc)} on the neck`, `${fd.targets.length} to find, nut to fret 15 · wrong taps add ${FIND_PENALTY} s`);
+  fd.start = performance.now();
+  fd.running = true;
+  renderFind();
+  findTick();
+}
+/** Current round time including penalties. */
+function roundTime() {
+  return (fd.running ? (performance.now() - fd.start) / 1000 : fd.elapsed) + fd.penalty;
+}
+function findTick() {
+  updateFindReadouts();
+  if (fd.running) fd.raf = requestAnimationFrame(findTick);
+}
+function updateFindReadouts() {
+  const t = roundTime() + (fd.mode === "run" ? fd.runTotal : 0);
+  $("fdTime").textContent = fmtTime(t);
+  $("fdFound").textContent = `${fd.found.size}/${fd.targets.length}`;
+  $("fdWrong").textContent = fd.wrong ? `${fd.wrong} (+${fd.penalty} s)` : "0";
+  const best = fd.mode === "run" ? state.find.runBest : state.find.best[fd.pc];
+  $("fdBestLabel").textContent = fd.mode === "run" ? "Best run" : "Best · " + noteShort(fd.pc);
+  $("fdBest").textContent = best ? fmtTime(best) : "—";
+}
+
+function renderFind() {
+  const markers = [...fd.found].map((k) => {
+    const [s, f] = k.split("-").map(Number);
+    return { s, f, label: noteShort(fd.pc).split("/")[0], tone: "" };
+  });
+  if (fd.flash) markers.push({ s: fd.flash.s, f: fd.flash.f, label: pretty(PC_NAMES[pcOf(fd.flash.s, fd.flash.f)][0]), tone: "root" });
+  renderBoard($("fdBoard"), { markers, hit: fd.running, even: 0.45 });
+}
+
+function findTap(s, f) {
+  if (!fd.running) return;
+  const key = posKey(s, f);
+  if (pcOf(s, f) === fd.pc) {
+    if (fd.found.has(key)) return;
+    fd.found.add(key);
+    $("fdLeds").children[fd.found.size - 1].classList.add("ok");
+    Sound.pluck(midiOf(s, f), 0, 0.8);
+    const left = fd.targets.length - fd.found.size;
+    if (left === 0) return completeRound();
+    setFb("fd", "ok", `Found · ${STRINGS[s].name} string, fret ${f}`, `${left} to go`);
+  } else {
+    fd.wrong++;
+    fd.penalty += FIND_PENALTY;
+    Sound.wrong();
+    fd.flash = { s, f };
+    clearTimeout(fd.flashT);
+    fd.flashT = setTimeout(() => { fd.flash = null; if (currentView === "find") renderFind(); }, 800);
+    setFb("fd", "bad", `That's ${noteName(pcOf(s, f))} · +${FIND_PENALTY} s`, `Still looking for ${noteName(fd.pc)}: ${fd.targets.length - fd.found.size} to go`);
+  }
+  renderFind();
+  updateFindReadouts();
+}
+
+function completeRound() {
+  fd.elapsed = (performance.now() - fd.start) / 1000;
+  fd.running = false;
+  fd.done = true;
+  if (fd.raf) cancelAnimationFrame(fd.raf);
+  $("fdTime").classList.remove("running");
+  fd.flash = null;
+  renderFind();
+  Sound.chord(60 + fd.pc);
+  const t = fd.elapsed + fd.penalty;
+  state.find.plays = (state.find.plays || 0) + 1;
+  const prev = state.find.best[fd.pc];
+  const notePB = prev === undefined || t < prev;
+  if (notePB) state.find.best[fd.pc] = Math.round(t * 10) / 10;
+
+  if (fd.mode === "run") {
+    fd.runTotal += t; fd.runWrong += fd.wrong;
+    fd.runIdx++;
+    if (fd.runIdx < RUN_LEN) {
+      saveState();
+      updateFindReadouts();
+      setFb("fd", "ok", `${noteName(fd.pc)} done · ${fmtTime(t)}${notePB ? " · ★ note record" : ""}`, `Next: note ${fd.runIdx + 1} of ${RUN_LEN}…`);
+      timers.seq.push(setTimeout(() => startRound(fd.runList[fd.runIdx]), 1600));
+      return;
+    }
+    const total = Math.round(fd.runTotal * 10) / 10;
+    const runPB = !state.find.runBest || total < state.find.runBest;
+    if (runPB) state.find.runBest = total;
+    saveState();
+    $("fdTime").textContent = fmtTime(total);
+    $("fdBest").textContent = fmtTime(state.find.runBest);
+    setFb("fd", "ok", `Run complete · ${fmtTime(total)}${runPB ? " · ★ Personal best!" : ""}`,
+      `${RUN_LEN} notes · ${fd.runWrong} wrong tap${fd.runWrong === 1 ? "" : "s"}` + (runPB ? "" : ` · best ${fmtTime(state.find.runBest)}`));
+    $("fdNext").textContent = "New run ▸";
+  } else {
+    saveState();
+    updateFindReadouts();
+    setFb("fd", "ok", `Complete · ${fmtTime(t)}${notePB ? " · ★ Personal best!" : ""}`,
+      `${fd.targets.length} found · ${fd.wrong} wrong tap${fd.wrong === 1 ? "" : "s"}` + (notePB ? "" : ` · best ${fmtTime(prev)}`));
+    $("fdNext").textContent = fd.mode === "pick" ? "Try again ▸" : "Next note ▸";
+  }
+  $("fdNext").hidden = false;
+}
+function findNext() {
+  if (fd.mode === "run") startFind("run");
+  else if (fd.mode === "pick") startRound(fd.pc);
+  else startRound(randomPc(fd.lastPc));
+}
+function findRestart() {
+  if (fd.mode === "run") startFind("run"); else startRound(fd.pc);
+}
+
 function barCol(label, c, t) {
   const acc = t ? c / t : null;
   const h = acc === null ? 2 : Math.max(4, acc * 100);
@@ -2618,6 +2962,20 @@ function openStats() {
     const p = state.scale.types[ty];
     return `<tr><td>${SQ_TYPES[ty].label}</td><td>${p ? p.t : 0}</td><td>${p && p.t ? Math.round((p.c / p.t) * 100) + "%" : "—"}</td></tr>`;
   }).join("");
+
+  // find every note
+  const fbt = state.find.best, vals = Object.values(fbt);
+  const mx = vals.length ? Math.max(...vals) : 1, mn = vals.length ? Math.min(...vals) : 0;
+  $("stFind").innerHTML = PC_NAMES.map((n, pc) => {
+    const t = fbt[pc];
+    const h = t === undefined ? 2 : Math.max(6, (t / mx) * 100);
+    const col = t === undefined ? "" : "background:" + heatColor(mx === mn ? 1 : 1 - (t - mn) / (mx - mn));
+    return `<div class="bcol" title="${noteName(pc)}: ${t !== undefined ? fmtTime(t) : "no time"}">
+      <span class="bp">${t !== undefined ? t.toFixed(1) : "—"}</span>
+      <div class="bfill ${t === undefined ? "none" : ""}" style="height:${h}%;${col}"></div>
+      <span class="bl">${noteShort(pc).replace("/", "<br>")}</span></div>`;
+  }).join("");
+  $("stFindSum").innerHTML = `<span>Rounds <b>${state.find.plays || 0}</b></span><span>Best run <b>${state.find.runBest ? fmtTime(state.find.runBest) : "—"}</b></span><span>Shorter bar = faster</span>`;
 
   // level log
   const row = (num, name, locked, passed, best) =>
@@ -2685,6 +3043,8 @@ function rerenderCurrent() {
     renderLessonBoard();
   } else if (currentView === "squiz") {
     renderSq();
+  } else if (currentView === "find" && fd.pc !== null && !$("fdPlay").hidden) {
+    renderFind();
   } else if (currentView === "flash" && flash.deck.length) {
     const p = flash.deck[flash.i];
     renderBoard($("flBoard"), flash.revealed ? { target: p, tone: "teal", label: pcOf(p.s, p.f) } : { target: p, tone: "orange", label: "?" });
@@ -2722,6 +3082,24 @@ function init() {
   $("qpReview").onclick = () => startQuiz("review");
   $("qpFlash").onclick = () => { const n = nextNotes(); startFlash(typeof n === "number" ? n : Math.max(1, Math.min(state.unlocked, LEVELS.length))); };
   $("qpStats").onclick = openStats;
+  $("qpFind").onclick = () => startFind("random");
+  $("gmRandom").onclick = () => startFind("random");
+  $("gmRun").onclick = () => startFind("run");
+  $("gmPick").onclick = openFindSetup;
+
+  // find every note
+  $("fdGoRandom").onclick = () => startFind("random");
+  $("fdGoRun").onclick = () => startFind("run");
+  $("fdPick").addEventListener("click", (e) => { const b = e.target.closest(".choice"); if (b) startFind("pick", Number(b.dataset.pc)); });
+  $("fdQuit").onclick = openFindSetup;
+  $("fdRestart").onclick = findRestart;
+  $("fdNext").onclick = findNext;
+  $("fdBoard").addEventListener("pointerdown", (e) => {
+    const h = e.target.closest(".bd-hit");
+    if (!h) return;
+    e.preventDefault();
+    findTap(Number(h.dataset.s), Number(h.dataset.f));
+  });
 
   // "Names" switches on every fretboard
   document.addEventListener("click", (e) => {
@@ -2812,6 +3190,8 @@ function init() {
       else if (e.key === "r" || e.key === "R" || e.key === "p" || e.key === "P") lessonPlay();
     } else if (currentView === "flash") {
       if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!flash.revealed) flashReveal(); }
+    } else if (currentView === "find") {
+      if (e.key === "Enter" && fd.done && !$("fdNext").hidden) { e.preventDefault(); findNext(); }
     }
   });
 
@@ -2836,6 +3216,7 @@ function init() {
 window.MFT = {
   parseAnswer, judge, pcOf, midiOf, noteName, hintFor, synthPluck, LEVELS,
   scaleNames, keyAccidentals, homeRun, scaleRun, placements, SCALE_LEVELS, KEY_ORDER, naturalPositions,
+  findTargets, get fd() { return fd; },
   get state() { return state; }, get sq() { return sq; },
 };
 
