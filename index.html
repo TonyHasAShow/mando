@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<!--
+  MFT-1 · Mandolin Fretboard Trainer
+  ------------------------------------------------------------------
+  A single self-contained page: no external files, fonts or libraries.
+
+  PUBLISHING ON GITHUB PAGES
+  1. Create a new public repository on github.com (e.g. "mandolin-trainer").
+  2. Upload this file as "index.html" to the root of the repository
+     (Add file → Upload files → Commit).
+  3. Settings → Pages → "Build and deployment" → Source: "Deploy from a branch",
+     Branch: main, folder: / (root) → Save.
+  4. After a minute the site is live at
+     https://<your-username>.github.io/<repository-name>/
+
+  Progress is stored in the browser's localStorage, so it is kept per
+  device and per browser.
+
+  FILE LAYOUT
+    <style>   design system (1960s instrument-panel look)
+    <body>    header + one <section> per screen ("view")
+    <script>  1 music data & helpers   5 navigation
+              2 answer parsing         6 menu / training / flash
+              3 storage                7 quiz / results
+              4 audio (Karplus-Strong) 8 stats / settings / init
+              + fretboard SVG renderer
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a2a28">
+<title>MFT-1 · Mandolin Fretboard Trainer</title>
+<style>
+/* =====================================================================
+   DESIGN TOKENS
+   Warm off-white panels, charcoal instrument screens, two signal colours:
+   orange = query / attention, teal = confirmed / information.
+   ===================================================================== */
+:root{
+  --paper:#e9e5dc;
+  --panel:#f5f2eb;
+  --panel-edge:#d3cdc0;
+  --grey:#c9c3b6;
+  --grey-2:#9e978a;
+  --ink:#2a2a28;
+  --ink-2:#5a564e;
+  --screen:#262624;
+  --screen-2:#32312d;
+  --screen-line:#e6e1d5;
+  --orange:#e4602a;
+  --orange-soft:rgba(228,96,42,.18);
+  --teal:#1e8a82;
+  --teal-soft:rgba(30,138,130,.18);
+  --amber:#e3a23b;
+
+  --f-display:"Futura","Futura PT","Century Gothic","Avenir Next","Avenir","Josefin Sans","Trebuchet MS","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Helvetica Neue",Helvetica,"Segoe UI",Roboto,Arial,sans-serif;
+  --f-mono:"SF Mono","IBM Plex Mono",Menlo,Consolas,"Liberation Mono","DejaVu Sans Mono",monospace;
+
+  --r:8px;
+  --gap:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--f-body);
+  font-size:15px;
+  line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+button,input{font:inherit;color:inherit}
+[hidden]{display:none !important}
+
+/* ---------- header bar ---------- */
+.bar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:10px max(16px,env(safe-area-inset-left)) 10px max(16px,env(safe-area-inset-right));
+  background:var(--ink);color:var(--screen-line);
+  border-bottom:4px solid var(--orange);
+}
+.brand{display:flex;align-items:center;gap:12px;cursor:pointer;min-width:0}
+.badge{
+  font-family:var(--f-mono);font-weight:700;font-size:12px;letter-spacing:.12em;
+  border:1.5px solid var(--screen-line);border-radius:4px;padding:4px 7px;white-space:nowrap;
+}
+.title{font-family:var(--f-display);font-weight:600;letter-spacing:.16em;text-transform:uppercase;font-size:15px;white-space:nowrap}
+.sub{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;color:var(--grey-2);text-transform:uppercase;white-space:nowrap}
+.controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ctl{
+  display:inline-flex;align-items:center;gap:7px;
+  background:transparent;border:1.5px solid #59554d;color:var(--screen-line);
+  border-radius:5px;padding:7px 11px;min-height:38px;cursor:pointer;
+  font-family:var(--f-mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;
+}
+.ctl:hover{border-color:var(--grey-2)}
+.ctl.active{border-color:var(--orange);color:#fff}
+.vol{display:inline-flex;align-items:center;gap:6px;padding-left:4px}
+.vol input{width:84px;accent-color:var(--orange)}
+
+/* ---------- indicator lights ---------- */
+.led{
+  display:inline-block;flex:none;width:10px;height:10px;border-radius:50%;
+  background:#6f6a60;box-shadow:inset 0 1px 2px rgba(0,0,0,.55);
+}
+.led.on{background:var(--orange);box-shadow:0 0 7px rgba(228,96,42,.85),inset 0 -1px 2px rgba(0,0,0,.25)}
+.led.ok{background:var(--teal);box-shadow:0 0 7px rgba(30,138,130,.85),inset 0 -1px 2px rgba(0,0,0,.25)}
+.led.amber{background:var(--amber);box-shadow:0 0 7px rgba(227,162,59,.8)}
+.led.big{width:14px;height:14px}
+
+/* ---------- layout ---------- */
+main{max-width:1180px;margin:0 auto;padding:var(--gap) max(14px,env(safe-area-inset-left)) 40px max(14px,env(safe-area-inset-right))}
+.view{display:none;animation:fadein .25s ease}
+.view.show{display:block}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.panel{
+  background:var(--panel);border:1px solid var(--panel-edge);border-radius:var(--r);
+  box-shadow:inset 0 1px 0 #fff,0 1px 0 rgba(0,0,0,.05);
+  padding:16px 18px;position:relative;
+}
+.panel + .panel{margin-top:var(--gap)}
+.levels > .panel{margin-top:0}
+.label{
+  font-family:var(--f-mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-2);
+}
+.h1{font-family:var(--f-display);font-weight:600;font-size:24px;letter-spacing:.06em;text-transform:uppercase;margin:2px 0 0}
+.h2{font-family:var(--f-display);font-weight:600;font-size:17px;letter-spacing:.08em;text-transform:uppercase;margin:0}
+.muted{color:var(--ink-2)}
+.rule{height:1px;background:var(--panel-edge);margin:12px 0}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spread{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mono{font-family:var(--f-mono)}
+
+/* ---------- buttons ("instrument keys") ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:46px;padding:10px 18px;border-radius:6px;cursor:pointer;
+  background:linear-gradient(#fbfaf6,#e6e1d6);border:1px solid #bdb6a8;
+  box-shadow:0 1px 0 rgba(0,0,0,.08),inset 0 1px 0 #fff;
+  font-family:var(--f-mono);font-size:12.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+  user-select:none;-webkit-user-select:none;touch-action:manipulation;
+}
+.btn:hover{border-color:var(--grey-2)}
+.btn:active{transform:translateY(1px);box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
+.btn:disabled{opacity:.42;cursor:default;transform:none}
+.btn.primary{background:linear-gradient(#ee7240,var(--orange));border-color:#b84a1e;color:#fff;box-shadow:0 1px 0 rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.3)}
+.btn.teal{background:linear-gradient(#2a9d94,var(--teal));border-color:#166961;color:#fff}
+.btn.dark{background:linear-gradient(#45433e,#2f2e2a);border-color:#1f1e1b;color:var(--screen-line);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.btn.small{min-height:36px;padding:6px 12px;font-size:11px}
+.btn.danger{color:var(--orange)}
+.btn.danger.armed{background:var(--orange);color:#fff;border-color:#b84a1e}
+.btn:focus-visible,.ctl:focus-visible,.key:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+
+/* ---------- instrument screen (fretboard housing) ---------- */
+.screen{
+  background:var(--screen);border-radius:10px;padding:10px 12px 8px;
+  box-shadow:inset 0 2px 10px rgba(0,0,0,.55),0 0 0 1px #1a1a18,0 0 0 5px #d8d2c5,0 0 0 6px #bdb6a8;
+  margin:10px 6px 18px;position:relative;
+}
+.screen-tag{
+  display:flex;justify-content:space-between;
+  font-family:var(--f-mono);font-size:9.5px;letter-spacing:.2em;color:#8d877a;text-transform:uppercase;
+  padding:0 2px 4px;
+}
+svg.board{display:block;width:100%;height:auto;touch-action:manipulation}
+svg.board.vertical{height:min(50vh,560px);width:100%}
+
+/* SVG parts */
+.bd-neck{fill:var(--screen-2)}
+.bd-open{fill:#2b2a27}
+.bd-fret{stroke:#8f897c;stroke-width:2.4}
+.bd-nut{fill:#e4dfd2}
+.bd-inlay{fill:#55524b}
+.bd-str{stroke:#dcd6c8;stroke-linecap:round}
+.bd-num{fill:#8f897c;font-family:var(--f-mono);font-size:13px;font-weight:600}
+.bd-num.on{fill:var(--orange)}
+.bd-sname{fill:#d6d0c3;font-family:var(--f-display);font-size:16px;font-weight:700}
+.bd-sname.on{fill:var(--orange)}
+.bd-glow{stroke:var(--orange);stroke-opacity:.26;stroke-width:13;stroke-linecap:round}
+.bd-glow.teal{stroke:var(--teal);stroke-opacity:.34}
+.bd-target{fill:rgba(228,96,42,.25);stroke:var(--orange);stroke-width:3}
+.bd-target.teal{fill:rgba(30,138,130,.55);stroke:#35b3a9}
+.bd-pulse{fill:none;stroke:var(--orange);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:pulse 1.6s ease-out infinite}
+.bd-pulse.teal{stroke:#35b3a9}
+@keyframes pulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.75);opacity:0}}
+.bd-tlabel{fill:#fff;font-family:var(--f-display);font-weight:700}
+.bd-q{fill:var(--orange);font-family:var(--f-display);font-weight:700}
+.bd-cell{stroke:rgba(0,0,0,.25);stroke-width:1}
+.bd-cell.empty{fill:rgba(255,255,255,.03);stroke:rgba(255,255,255,.07)}
+.bd-pct{fill:#fff;font-family:var(--f-mono);font-size:11px;font-weight:700}
+@media (prefers-reduced-motion:reduce){.bd-pulse{animation:none;opacity:.5}.view{animation:none}}
+
+/* ---------- menu ---------- */
+.briefing{display:grid;grid-template-columns:1.3fr 1fr;gap:18px}
+.briefing p{margin:6px 0 0}
+.howto{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin-top:6px;font-size:14px}
+.howto .k{font-family:var(--f-mono);font-weight:700;background:var(--screen);color:var(--screen-line);border-radius:4px;padding:2px 8px;white-space:nowrap;justify-self:start}
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:var(--gap);margin-top:var(--gap)}
+.lvl{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px}
+.lvl-top{display:flex;align-items:center;justify-content:space-between}
+.lvl-num{font-family:var(--f-mono);font-size:30px;font-weight:700;letter-spacing:.02em;line-height:1}
+.lvl-code{font-family:var(--f-mono);font-size:11px;letter-spacing:.2em;color:var(--ink-2)}
+.lvl-name{font-family:var(--f-display);font-weight:600;font-size:18px;letter-spacing:.04em}
+.ticks{display:flex;gap:2px;margin:4px 0 2px}
+.ticks i{flex:1;height:8px;background:#d9d3c6;border-radius:1px}
+.ticks i.on{background:var(--orange)}
+.lvl.passed .ticks i.on{background:var(--teal)}
+.ticks-legend{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:9px;color:var(--grey-2);letter-spacing:.06em}
+.lvl-best{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.1em;color:var(--ink-2)}
+.lvl-actions{display:flex;gap:8px;margin-top:6px}
+.lvl-actions .btn{flex:1}
+.lvl.locked{opacity:.58}
+.lvl.locked .lvl-actions{display:none}
+.lock-note{display:none;font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;color:var(--ink-2);margin-top:6px}
+.lvl.locked .lock-note{display:block}
+.lvl.special{background:var(--screen);color:var(--screen-line);border-color:#1b1b19}
+.lvl.special .lvl-code,.lvl.special .lvl-best{color:#a39d90}
+.lvl.special .ticks i{background:#4a4843}
+
+/* ---------- stage header (train / flash / quiz) ---------- */
+.stage-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.progress{height:4px;background:#d9d3c6;border-radius:2px;overflow:hidden;margin-top:10px}
+.progress > i{display:block;height:100%;width:0;background:var(--teal);transition:width .25s}
+.readout{display:grid;grid-template-columns:auto 1fr;gap:6px 22px;align-items:center}
+.note-big{
+  font-family:var(--f-display);font-weight:700;font-size:56px;line-height:1;letter-spacing:.02em;
+  min-width:2.2ch;color:var(--ink);
+}
+.note-big.teal{color:var(--teal)}
+.note-big.orange{color:var(--orange)}
+.kv{display:flex;flex-wrap:wrap;gap:4px 18px;font-family:var(--f-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.kv b{color:var(--ink);font-weight:700}
+.hint{margin:8px 0 0;font-size:16px;max-width:60ch}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.actions .grow{flex:1}
+
+/* ---------- flash ---------- */
+.countdown{height:6px;background:#d9d3c6;border-radius:3px;overflow:hidden;margin-top:12px}
+.countdown > i{display:block;height:100%;width:100%;background:var(--orange);transform-origin:left;transform:scaleX(0)}
+
+/* ---------- quiz ---------- */
+.leds{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.leds .led{width:11px;height:11px}
+.leds .led.cur{box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--grey-2),inset 0 1px 2px rgba(0,0,0,.55)}
+.quiz-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--gap);align-items:start}
+.answer-row{display:flex;gap:8px;margin-top:8px}
+.answer{
+  flex:1;min-width:0;min-height:54px;padding:8px 14px;border-radius:6px;
+  border:2px solid var(--ink);background:#fff;
+  font-family:var(--f-mono);font-size:22px;font-weight:700;letter-spacing:.06em;
+}
+.answer:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+.answer:disabled{background:#f1eee7;color:var(--ink-2)}
+.keys{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
+.key{
+  min-height:50px;border-radius:6px;cursor:pointer;
+  background:linear-gradient(#fbfaf6,#e6e1d6);border:1px solid #bdb6a8;
+  font-family:var(--f-display);font-size:19px;font-weight:700;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;
+}
+.key:active{transform:translateY(1px)}
+.key.acc{background:linear-gradient(#45433e,#2f2e2a);color:var(--screen-line);border-color:#1f1e1b}
+.key.wide{grid-column:span 2;font-family:var(--f-mono);font-size:12px;letter-spacing:.12em}
+.key.enter{grid-column:span 3;background:linear-gradient(#ee7240,var(--orange));border-color:#b84a1e;color:#fff;font-family:var(--f-mono);font-size:13px;letter-spacing:.14em}
+.fb{
+  display:flex;align-items:center;gap:12px;margin-top:12px;min-height:58px;
+  padding:10px 14px;border-radius:6px;background:var(--screen);color:var(--screen-line);
+  font-family:var(--f-mono);font-size:13.5px;letter-spacing:.06em;
+}
+.fb b{font-family:var(--f-display);font-size:20px;letter-spacing:.04em}
+.fb .fb-sub{display:block;color:#a39d90;font-size:12px;margin-top:2px}
+.fb.ok b{color:#45c2b7}
+.fb.bad b{color:#f08356}
+
+/* ---------- results ---------- */
+.result-grid{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center}
+.pct{font-family:var(--f-mono);font-weight:700;font-size:84px;line-height:.95;letter-spacing:-.02em}
+.pct small{font-size:32px}
+.verdict{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:700;font-size:22px;letter-spacing:.08em;text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;background:#fff;border:1px solid var(--panel-edge);border-radius:4px;padding:4px 8px}
+.chip b{color:var(--orange)}
+
+/* ---------- stats ---------- */
+.gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap)}
+.gauge .v{font-family:var(--f-mono);font-size:34px;font-weight:700;line-height:1.1}
+.legend{display:flex;align-items:center;gap:10px;font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;color:var(--ink-2);flex-wrap:wrap}
+.legend .grad{width:160px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--orange),var(--amber),var(--teal))}
+.bars{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;align-items:end;height:150px;margin-top:10px}
+.bars .bcol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.bars .bfill{width:100%;max-width:34px;border-radius:3px 3px 0 0;background:var(--teal);min-height:2px}
+.bars .bfill.none{background:#d9d3c6}
+.bars .bl{font-family:var(--f-mono);font-size:10.5px;font-weight:700;white-space:nowrap}
+.bars .bp{font-family:var(--f-mono);font-size:10px;color:var(--ink-2)}
+table.lv{width:100%;border-collapse:collapse;font-family:var(--f-mono);font-size:12.5px}
+table.lv td,table.lv th{padding:7px 6px;border-bottom:1px solid var(--panel-edge);text-align:left}
+table.lv th{font-size:10.5px;letter-spacing:.16em;color:var(--ink-2);font-weight:600}
+
+/* ---------- settings ---------- */
+.seg{display:inline-flex;border:1px solid #bdb6a8;border-radius:6px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:linear-gradient(#fbfaf6,#e6e1d6);padding:10px 14px;min-height:44px;cursor:pointer;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
+.seg button + button{border-left:1px solid #bdb6a8}
+.seg button.on{background:var(--ink);color:#fff}
+.set-row{display:grid;grid-template-columns:220px 1fr;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--panel-edge)}
+.set-row:last-child{border-bottom:0}
+.set-row .desc{font-size:13px;color:var(--ink-2);margin-top:2px}
+
+footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;color:var(--grey-2);text-transform:uppercase;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+/* ---------- responsive ---------- */
+@media (max-width:860px){
+  .briefing{grid-template-columns:1fr}
+  .quiz-grid{grid-template-columns:minmax(0,1fr)}
+  .set-row{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  :root{--gap:10px}
+  body{font-size:14.5px}
+  .sub{display:none}
+  .title{font-size:13px;letter-spacing:.12em}
+  .bar{padding-top:8px;padding-bottom:8px}
+  .controls{width:100%;justify-content:space-between}
+  .ctl{padding:6px 9px;font-size:10.5px}
+  .vol input{width:64px}
+  .panel{padding:12px 13px}
+  .h1{font-size:19px}
+  .note-big{font-size:42px}
+  .pct{font-size:60px}
+  .result-grid{grid-template-columns:1fr;gap:10px}
+  .gauges{grid-template-columns:1fr 1fr 1fr}
+  .gauge .v{font-size:24px}
+  .screen{margin:8px 4px 14px;padding:8px 8px 6px}
+  .key{min-height:48px;font-size:18px}
+  .bars{gap:3px}
+  .bars .bl{font-size:9px}
+  .hint{font-size:15px}
+  .quiz-label{display:none}
+  .stage-head .h1{font-size:17px}
+  .fb{min-height:48px;margin-top:8px;padding:8px 12px}
+  .fb b{font-size:17px}
+  .answer{min-height:50px;font-size:20px}
+  .keys{gap:5px;margin-top:8px}
+  .key{min-height:46px}
+}
+</style>
+</head>
+<body>
+
+<!-- ================================================================
+     HEADER
+     ================================================================ -->
+<header class="bar">
+  <div class="brand" id="brand" title="Back to levels">
+    <div class="badge">MFT-1</div>
+    <div>
+      <div class="title">Mandolin Fretboard Trainer</div>
+      <div class="sub">G · D · A · E &nbsp;/&nbsp; Note recognition system</div>
+    </div>
+  </div>
+  <nav class="controls">
+    <button class="ctl" id="navLevels">Levels</button>
+    <button class="ctl" id="navStats">Stats</button>
+    <button class="ctl" id="navSetup">Setup</button>
+    <span class="vol">
+      <button class="ctl" id="btnMute" aria-pressed="true" title="Mute / unmute"><span class="led" id="ledSound"></span><span id="muteLabel">Sound</span></button>
+      <input type="range" id="vol" min="0" max="100" step="1" aria-label="Volume">
+    </span>
+  </nav>
+</header>
+
+<main>
+
+<!-- ================================================================
+     VIEW: MENU (level select)
+     ================================================================ -->
+<section class="view" id="view-menu">
+  <div class="panel briefing">
+    <div>
+      <div class="label">Mission briefing</div>
+      <h1 class="h1">Learn the neck, one sector at a time</h1>
+      <p class="muted">Each level starts with a <b>training</b> run that walks you through every position and plays the note three times. Then a <b>20-question quiz</b>: a circle marks a string and fret, you type the note. Score 90% to unlock the next level.</p>
+    </div>
+    <div>
+      <div class="label">How to answer</div>
+      <div class="howto">
+        <span class="k">A</span><span>Natural notes: one name.</span>
+        <span class="k">C# Db</span><span>Sharps / flats: <b>both</b> names, any order.</span>
+        <span class="k">c sharp d flat</span><span>Words, <span class="mono">#</span>/<span class="mono">b</span> or <span class="mono">♯</span>/<span class="mono">♭</span> all work.</span>
+        <span class="k">Enter ⏎</span><span>Submit, or skip the pause after an answer.</span>
+      </div>
+    </div>
+  </div>
+  <div class="levels" id="levelGrid"></div>
+</section>
+
+<!-- ================================================================
+     VIEW: TRAINING
+     ================================================================ -->
+<section class="view" id="view-train">
+  <div class="panel">
+    <div class="stage-head">
+      <div>
+        <div class="label"><span id="trCode"></span> · Training</div>
+        <div class="h1" id="trName"></div>
+      </div>
+      <div class="mono label">Position <b id="trStep" style="color:var(--ink)"></b></div>
+    </div>
+    <p class="muted" id="trIntro" style="margin:8px 0 0;max-width:80ch"></p>
+    <div class="progress"><i id="trProg"></i></div>
+
+    <div class="screen">
+      <div class="screen-tag"><span>Fretboard display</span><span>Mode: training</span></div>
+      <svg class="board" id="trBoard" aria-label="Mandolin fretboard"></svg>
+    </div>
+
+    <div class="readout">
+      <div class="note-big teal" id="trNote"></div>
+      <div>
+        <div class="kv" id="trPos"></div>
+        <p class="hint" id="trHint"></p>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="trPrev">◂ Prev</button>
+      <button class="btn dark" id="trReplay">♪ Replay</button>
+      <button class="btn teal grow" id="trNext">Next ▸</button>
+    </div>
+    <div class="rule"></div>
+    <div class="spread">
+      <span class="label" id="trDoneMsg">Finished? Drill it, or go straight to the quiz.</span>
+      <div class="row">
+        <button class="btn small" id="trMenu">Levels</button>
+        <button class="btn small" id="trFlash">Flash drill</button>
+        <button class="btn small primary" id="trQuiz">Start quiz ▸</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     VIEW: FLASH DRILL (positions appear, then reveal themselves)
+     ================================================================ -->
+<section class="view" id="view-flash">
+  <div class="panel">
+    <div class="stage-head">
+      <div>
+        <div class="label"><span id="flCode"></span> · Flash drill</div>
+        <div class="h1" id="flName"></div>
+      </div>
+      <div class="mono label">Card <b id="flCount" style="color:var(--ink)"></b></div>
+    </div>
+    <p class="muted" style="margin:8px 0 0">Name the note in your head before it's revealed. Tap the fretboard to reveal early.</p>
+    <div class="countdown"><i id="flBar"></i></div>
+    <div class="screen">
+      <div class="screen-tag"><span>Fretboard display</span><span>Mode: flash</span></div>
+      <svg class="board" id="flBoard" aria-label="Mandolin fretboard"></svg>
+    </div>
+    <div class="readout">
+      <div class="note-big" id="flNote">?</div>
+      <div><div class="kv" id="flPos"></div></div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="flExit">◂ Training</button>
+      <button class="btn dark" id="flPause">Pause</button>
+      <button class="btn primary grow" id="flQuiz">Start quiz ▸</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     VIEW: QUIZ
+     ================================================================ -->
+<section class="view" id="view-quiz">
+  <div class="panel">
+    <div class="stage-head">
+      <div>
+        <div class="label"><span id="qzCode"></span> · Quiz</div>
+        <div class="h1" id="qzName"></div>
+      </div>
+      <div class="kv">
+        <span>Question <b id="qzCount"></b></span>
+        <span>Correct <b id="qzScore"></b></span>
+      </div>
+    </div>
+    <div class="leds" id="qzLeds"></div>
+
+    <div class="screen">
+      <div class="screen-tag"><span>Fretboard display</span><span>Mode: query</span></div>
+      <svg class="board" id="qzBoard" aria-label="Mandolin fretboard"></svg>
+    </div>
+
+    <div class="quiz-grid">
+      <div>
+        <div class="label quiz-label">Identify the marked note</div>
+        <div class="kv" id="qzPos" style="margin-top:4px"></div>
+        <form class="answer-row" id="qzForm" autocomplete="off">
+          <input class="answer" id="qzInput" type="text" placeholder="e.g. A  or  C# Db"
+                 autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-label="Note name">
+          <button class="btn primary" id="qzSubmit" type="submit">Enter</button>
+        </form>
+        <div class="fb" id="qzFb"><span class="led big" id="qzFbLed"></span><span id="qzFbText">Awaiting input.</span></div>
+      </div>
+      <div>
+        <div class="label quiz-label">Note keys</div>
+        <div class="keys" id="qzKeys">
+          <button class="key" data-k="C">C</button><button class="key" data-k="D">D</button><button class="key" data-k="E">E</button><button class="key" data-k="F">F</button><button class="key" data-k="G">G</button><button class="key" data-k="A">A</button><button class="key" data-k="B">B</button>
+          <button class="key acc" data-k="#">♯</button><button class="key acc" data-k="b">♭</button><button class="key wide" data-k="del">⌫ Del</button><button class="key enter" data-k="enter">Enter ⏎</button>
+        </div>
+        <div class="row" style="margin-top:12px;justify-content:flex-end">
+          <button class="btn small" id="qzQuit">Abort quiz</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     VIEW: RESULTS
+     ================================================================ -->
+<section class="view" id="view-results">
+  <div class="panel">
+    <div class="label"><span id="rsCode"></span> · Quiz report</div>
+    <div class="h1" id="rsName"></div>
+    <div class="rule"></div>
+    <div class="result-grid">
+      <div class="pct" id="rsPct"></div>
+      <div>
+        <div class="verdict"><span class="led big" id="rsLed"></span><span id="rsVerdict"></span></div>
+        <div class="kv" id="rsDetail" style="margin-top:6px"></div>
+      </div>
+    </div>
+    <div id="rsMissedWrap">
+      <div class="rule"></div>
+      <div class="label">Positions to review</div>
+      <div class="chips" id="rsMissed"></div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="rsMenu">Levels</button>
+      <button class="btn" id="rsTrain">Train again</button>
+      <button class="btn dark" id="rsRetry">Retry quiz</button>
+      <button class="btn primary grow" id="rsNext">Next level ▸</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     VIEW: STATS
+     ================================================================ -->
+<section class="view" id="view-stats">
+  <div class="panel">
+    <div class="spread">
+      <div>
+        <div class="label">Telemetry</div>
+        <div class="h1">Accuracy by position</div>
+      </div>
+      <div class="legend"><span>0%</span><span class="grad"></span><span>100%</span><span class="led"></span><span>No data</span></div>
+    </div>
+    <div class="screen">
+      <div class="screen-tag"><span>Fretboard heatmap</span><span>All sessions</span></div>
+      <svg class="board" id="stBoard" aria-label="Accuracy heatmap"></svg>
+    </div>
+    <div class="gauges">
+      <div class="gauge"><div class="label">Answers</div><div class="v" id="stTotal">0</div></div>
+      <div class="gauge"><div class="label">Accuracy</div><div class="v" id="stAcc">—</div></div>
+      <div class="gauge"><div class="label">Levels passed</div><div class="v" id="stPassed">0/8</div></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="label">Accuracy by note name</div>
+    <div class="bars" id="stNotes"></div>
+  </div>
+  <div class="panel">
+    <div class="label">Level log</div>
+    <table class="lv" id="stLevels" style="margin-top:6px"></table>
+    <div class="rule"></div>
+    <div class="spread">
+      <span class="muted" style="font-size:13px">Resetting clears unlocked levels, best scores and all accuracy data on this device.</span>
+      <button class="btn danger" id="stReset">Reset progress</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     VIEW: SETTINGS
+     ================================================================ -->
+<section class="view" id="view-settings">
+  <div class="panel">
+    <div class="label">Configuration</div>
+    <div class="h1">Setup</div>
+    <div class="screen">
+      <div class="screen-tag"><span>Preview</span><span id="setPrevTag"></span></div>
+      <svg class="board" id="setBoard" aria-label="Fretboard preview"></svg>
+    </div>
+    <div class="set-row">
+      <div><div class="h2">String order</div><div class="desc" id="viewDesc"></div></div>
+      <div class="seg" data-setting="view">
+        <button data-v="player">Player view</button><button data-v="audience">Audience view</button>
+      </div>
+    </div>
+    <div class="set-row">
+      <div><div class="h2">Handedness</div><div class="desc">Left-handed mirrors the neck.</div></div>
+      <div class="seg" data-setting="lefty">
+        <button data-v="false">Right-handed</button><button data-v="true">Left-handed</button>
+      </div>
+    </div>
+    <div class="set-row">
+      <div><div class="h2">Neck layout</div><div class="desc">Auto turns the neck vertical on narrow portrait screens.</div></div>
+      <div class="seg" data-setting="layout">
+        <button data-v="auto">Auto</button><button data-v="horizontal">Horizontal</button><button data-v="vertical">Vertical</button>
+      </div>
+    </div>
+    <div class="set-row">
+      <div><div class="h2">Sound check</div><div class="desc">Plays open G, then a G major strum. On iPhone, the ringer switch must be on to hear web audio.</div></div>
+      <div><button class="btn dark" id="setTest">♪ Test sound</button></div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer><span>MFT-1 · Mandolin fretboard trainer</span><span>Tuning G3 · D4 · A4 · E5 · frets 0–15</span></footer>
+
+<script>
+"use strict";
+/* =====================================================================
+   1. MUSIC DATA & HELPERS
+   ===================================================================== */
+
+// Strings (courses) low → high, with MIDI note numbers of the open strings.
+const STRINGS = [
+  { name: "G", midi: 55 }, // G3
+  { name: "D", midi: 62 }, // D4
+  { name: "A", midi: 69 }, // A4
+  { name: "E", midi: 76 }, // E5
+];
+const MAX_FRET = 15;
+
+// Accepted spellings per pitch class (0 = C). Sharps/flats need both names.
+const PC_NAMES = [
+  ["C"], ["C#", "Db"], ["D"], ["D#", "Eb"], ["E"], ["F"],
+  ["F#", "Gb"], ["G"], ["G#", "Ab"], ["A"], ["A#", "Bb"], ["B"],
+];
+
+const midiOf = (s, f) => STRINGS[s].midi + f;
+const pcOf = (s, f) => midiOf(s, f) % 12;
+const posKey = (s, f) => s + "-" + f;
+const freqOf = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+/** "C#" → "C♯", "Db" → "D♭" */
+const pretty = (n) => n.replace("#", "♯").replace(/^([A-G])b$/, "$1♭");
+/** Full display name of a pitch class: "D" or "C♯ / D♭" */
+const noteName = (pc) => PC_NAMES[pc].map(pretty).join(" / ");
+/** Compact display name: "C♯/D♭" */
+const noteShort = (pc) => PC_NAMES[pc].map(pretty).join("/");
+/** Scientific pitch name, e.g. "D4" or "C♯4" (sharp spelling) */
+const pitchName = (m) => pretty(PC_NAMES[m % 12][0]) + (Math.floor(m / 12) - 1);
+
+function ordinal(n) {
+  const s = ["th", "st", "nd", "rd"], v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}
+
+/* ---------- levels ----------
+   frets:      positions quizzed (all four strings at each fret)
+   trainFrets: positions walked through in training (defaults to frets)   */
+const LEVELS = [
+  { id: 1, code: "LANDMARKS", name: "Frets 5 · 7 · 10", frets: [5, 7, 10],
+    intro: "Three anchor frets that unlock the whole neck. Fret 5 = the open note of the string below. Fret 7 = the open note of the string above. Fret 10 = a whole step under the 12th-fret octave." },
+  { id: 2, code: "OPEN STRINGS", name: "Fret 0", frets: [0],
+    intro: "The four open courses, tuned in fifths from low to high: G – D – A – E. Each is two strings tuned in unison." },
+  { id: 3, code: "FIRST POSITION", name: "Frets 1 – 4", frets: [1, 2, 3, 4],
+    intro: "Count half steps up from each open string. Remember: B→C and E→F are only one fret apart; every other natural note is two frets apart." },
+  { id: 4, code: "SECTOR 5–7", name: "Frets 5 – 7", frets: [5, 6, 7],
+    intro: "The full 5–7 block. Fret 6 sits between your fret 5 and fret 7 landmarks, so find it from either side." },
+  { id: 5, code: "SECTOR 8–10", name: "Frets 8 – 10", frets: [8, 9, 10],
+    intro: "Work outward from the 7th and 10th fret landmarks: fret 8 is one above 7, fret 9 is one below 10." },
+  { id: 6, code: "OCTAVE 11–12", name: "Frets 11 – 12", frets: [11, 12],
+    intro: "Fret 12 is the octave: the same note names as the open strings. Fret 11 is one half step below it." },
+  { id: 7, code: "UPPER NECK", name: "Frets 13 – 15", frets: [13, 14, 15],
+    intro: "Past the octave the neck repeats: frets 13, 14 and 15 have the same note names as frets 1, 2 and 3." },
+  { id: 8, code: "FULL NECK", name: "Frets 0 – 15 mixed", frets: [...Array(MAX_FRET + 1).keys()], trainFrets: [0, 5, 7, 10, 12],
+    intro: "Final exam: every position from the nut to the 15th fret. Training reviews the landmark frets 0 · 5 · 7 · 10 · 12 on every string." },
+];
+const levelById = (id) => LEVELS.find((l) => l.id === id);
+
+/** All positions for a list of frets, ordered fret-by-fret, low string to high. */
+function positionsFor(frets) {
+  const out = [];
+  for (const f of frets) for (let s = 0; s < 4; s++) out.push({ s, f, key: posKey(s, f) });
+  return out;
+}
+
+/* ---------- training explanations ("why is this that note?") ---------- */
+function hintFor(s, f) {
+  const S = STRINGS[s].name;
+  const nm = noteName(pcOf(s, f));
+  const below = s > 0 ? STRINGS[s - 1].name : null;
+  const above = s < 3 ? STRINGS[s + 1].name : null;
+
+  switch (f) {
+    case 0:
+      return `Open ${S} string. Mandolin courses are tuned in fifths, low to high: G – D – A – E.`;
+    case 5:
+      return below
+        ? `5th fret on ${S} = ${nm}: the same note name as the open ${below} string below it, one octave higher.`
+        : `5th fret on G = C: a perfect fourth (five frets) above the open string.`;
+    case 7:
+      return above
+        ? `7th fret on ${S} = ${nm}: exactly the same pitch as the open ${above} string. Neighbouring courses are a fifth (seven frets) apart.`
+        : `7th fret on E = B: a perfect fifth above the open string, the note the next course would be tuned to.`;
+    case 10:
+      return `10th fret on ${S} = ${nm}: a whole step (two frets) below the 12th-fret octave, ${S}.`;
+    case 12:
+      return `12th fret = open ${S}, one octave higher. From here the neck pattern starts over.`;
+  }
+  if (f >= 13) {
+    return `Fret ${f} is fret ${f - 12} plus an octave. Fret ${f - 12} on ${S} is ${nm}, so this is ${nm} too.`;
+  }
+  if (f <= 4) {
+    const seq = [];
+    for (let i = 0; i <= f; i++) seq.push(noteShort(pcOf(s, i)));
+    let txt = `Count ${f} half step${f > 1 ? "s" : ""} up from open ${S}: ${seq.join(" → ")}.`;
+    if (crossesNaturalHalfStep(s, 0, f)) txt += " Note that B→C and E→F are only one fret apart.";
+    return txt;
+  }
+  // 6, 8, 9, 11: step from the nearest landmark
+  const from = { 6: 5, 8: 7, 9: 10, 11: 12 }[f];
+  const lname = noteShort(pcOf(s, from));
+  const dir = f > from ? "above" : "below";
+  let txt = `One fret ${dir} the ${ordinal(from)}-fret ${lname}: ${lname} → ${noteShort(pcOf(s, f))}.`;
+  if (crossesNaturalHalfStep(s, Math.min(f, from), Math.max(f, from)))
+    txt += ` ${f > from ? "E→F and B→C" : "F→E and C→B"} are natural half steps, with no sharp or flat between.`;
+  return txt;
+}
+/** True if moving between frets a→b on string s steps between E–F or B–C. */
+function crossesNaturalHalfStep(s, a, b) {
+  for (let f = a; f < b; f++) {
+    const p = pcOf(s, f);
+    if (p === 4 || p === 11) return true; // E→F or B→C
+  }
+  return false;
+}
+
+/* =====================================================================
+   2. ANSWER PARSING
+   Accepts: "A", "c# db", "Db/C#", "C sharp D flat", "c♯ d♭", "csharp,dflat".
+   Returns a Set of canonical spellings (e.g. {"C#","Db"}) or null if the
+   text is not made of note names.
+   ===================================================================== */
+function parseAnswer(raw) {
+  let s = String(raw || "").toLowerCase();
+  s = s.replace(/♯/g, "#").replace(/♭/g, "b");
+  s = s.replace(/sharp/g, "#").replace(/flat/g, "b");
+  s = s.replace(/\b(and|or)\b/g, " ");
+  s = s.replace(/[\s,\/\\|&+\-.;:_]+/g, ""); // separators are optional
+  if (!s) return null;
+  const tokens = new Set();
+  let i = 0;
+  while (i < s.length) {
+    const ch = s[i];
+    if (!"abcdefg".includes(ch)) return null;
+    let t = ch.toUpperCase();
+    i++;
+    // a '#' or 'b' straight after a letter is an accidental ("bb" = B-flat)
+    if (s[i] === "#") { t += "#"; i++; }
+    else if (s[i] === "b") { t += "b"; i++; }
+    tokens.add(t);
+  }
+  return tokens;
+}
+
+/**
+ * Judge a parsed answer against the pitch class.
+ * → "correct" | "partial" (only one of the two enharmonic names) | "wrong"
+ */
+function judge(tokens, pc) {
+  const names = PC_NAMES[pc];
+  if (names.length === 1) {
+    return tokens.size === 1 && tokens.has(names[0]) ? "correct" : "wrong";
+  }
+  const hits = names.filter((n) => tokens.has(n)).length;
+  if (hits === 2 && tokens.size === 2) return "correct";
+  if (hits === 1 && tokens.size === 1) return "partial";
+  return "wrong";
+}
+
+/* =====================================================================
+   3. STORAGE (localStorage, fails gracefully in private modes)
+   ===================================================================== */
+const STORE_KEY = "mft1.progress.v1";
+function defaultState() {
+  return {
+    unlocked: 1,          // highest unlocked level id
+    best: {},             // levelId → best %
+    passed: {},           // levelId → true
+    pos: {},              // "s-f" → { c: correct, t: total }
+    settings: { muted: false, volume: 70, view: "player", lefty: false, layout: "auto" },
+  };
+}
+function loadState() {
+  const d = defaultState();
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const s = JSON.parse(raw);
+      return {
+        ...d, ...s,
+        best: { ...(s.best || {}) },
+        passed: { ...(s.passed || {}) },
+        pos: { ...(s.pos || {}) },
+        settings: { ...d.settings, ...(s.settings || {}) },
+      };
+    }
+  } catch (e) { /* ignore corrupt or blocked storage */ }
+  return d;
+}
+let state = loadState();
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ }
+}
+function accuracyOf(key) {
+  const p = state.pos[key];
+  return p && p.t ? p.c / p.t : null;
+}
+
+/* =====================================================================
+   4. AUDIO
+   Plucked tone via Karplus-Strong synthesis, rendered once per note into
+   an AudioBuffer and cached. Two slightly detuned strings per note imitate
+   a mandolin's doubled course. A first-order all-pass filter in the loop
+   gives exact (fractional-sample) tuning, so high notes stay in pitch.
+   ===================================================================== */
+
+/** Render one Karplus-Strong string into `out` (adds to existing samples). */
+function addKSString(out, freq, sr, amp, rand) {
+  const P = sr / freq;                 // desired loop length in samples
+  // The loop reads buf[idx] (N samples old) and buf[idx+1] (N-1 samples old),
+  // so the averager gives N - 0.5 samples; the all-pass adds the remaining d.
+  const N = Math.floor(P + 0.4);       // keeps d in [0.1, 1.1) for a stable all-pass
+  const d = P - N + 0.5;
+  const C = (1 - d) / (1 + d);         // all-pass coefficient
+  const t60 = 1.5;                     // seconds to decay by 60 dB (plus averager loss)
+  const rho = Math.pow(10, -3 / (t60 * freq));
+
+  // Excitation: white noise burst, shaped by a pick-position comb (bright pluck)
+  const buf = new Float32Array(N);
+  for (let i = 0; i < N; i++) buf[i] = rand() * 2 - 1;
+  const pick = Math.max(1, Math.round(N * 0.14));
+  const shaped = new Float32Array(N);
+  for (let i = 0; i < N; i++) shaped[i] = buf[i] - 0.85 * buf[(i - pick + N) % N];
+  let mean = 0;
+  for (let i = 0; i < N; i++) mean += shaped[i];
+  mean /= N;
+  for (let i = 0; i < N; i++) buf[i] = shaped[i] - mean;
+
+  let idx = 0, apX = 0, apY = 0;
+  for (let n = 0; n < out.length; n++) {
+    const cur = buf[idx];
+    const nxt = buf[(idx + 1) % N];
+    out[n] += cur * amp;
+    const x = rho * 0.5 * (cur + nxt);   // low-pass averager + loss
+    const y = C * x + apX - C * apY;     // fractional-delay all-pass
+    apX = x; apY = y;
+    buf[idx] = y;
+    idx = (idx + 1) % N;
+  }
+}
+
+/** Full note: two detuned strings, normalized, with click-free edges. */
+function synthPluck(freq, sr, dur = 2.2, rand = Math.random) {
+  const out = new Float32Array(Math.floor(sr * dur));
+  addKSString(out, freq * Math.pow(2, 2.5 / 1200), sr, 0.5, rand);
+  addKSString(out, freq * Math.pow(2, -2.5 / 1200), sr, 0.5, rand);
+  let peak = 0;
+  for (let i = 0; i < out.length; i++) peak = Math.max(peak, Math.abs(out[i]));
+  const g = peak > 0 ? 0.8 / peak : 1;
+  const attack = Math.floor(sr * 0.0015), release = Math.floor(sr * 0.25);
+  for (let i = 0; i < out.length; i++) {
+    let e = g;
+    if (i < attack) e *= i / attack;
+    const r = out.length - i;
+    if (r < release) e *= r / release;
+    out[i] *= e;
+  }
+  return out;
+}
+
+const Sound = {
+  ctx: null, master: null, cache: new Map(), live: new Set(),
+
+  /** Create/resume the AudioContext (must be called from a user gesture first time). */
+  ensure() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try { this.ctx = new AC(); } catch (e) { return null; }
+      this.master = this.ctx.createGain();
+      // gentle compression keeps chords from clipping
+      const comp = this.ctx.createDynamicsCompressor();
+      comp.threshold.value = -14; comp.ratio.value = 4;
+      this.master.connect(comp).connect(this.ctx.destination);
+      this.applyVolume();
+    }
+    if (this.ctx.state === "suspended") this.ctx.resume();
+    return this.ctx;
+  },
+  applyVolume() {
+    if (!this.master) return;
+    const v = state.settings.muted ? 0 : Math.pow(state.settings.volume / 100, 1.5);
+    this.master.gain.setTargetAtTime(v, this.ctx.currentTime, 0.02);
+  },
+  enabled() { return !state.settings.muted && state.settings.volume > 0 && this.ensure(); },
+
+  buffer(midi) {
+    if (!this.cache.has(midi)) {
+      const sr = this.ctx.sampleRate;
+      const data = synthPluck(freqOf(midi), sr);
+      const b = this.ctx.createBuffer(1, data.length, sr);
+      b.copyToChannel ? b.copyToChannel(data, 0) : b.getChannelData(0).set(data);
+      this.cache.set(midi, b);
+    }
+    return this.cache.get(midi);
+  },
+  /** Schedule a plucked note `delay` seconds from now. */
+  pluck(midi, delay = 0, gain = 0.8) {
+    if (!this.enabled()) return;
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.buffer(midi);
+    const g = this.ctx.createGain();
+    g.gain.value = gain;
+    src.connect(g).connect(this.master);
+    src.start(this.ctx.currentTime + 0.03 + delay);
+    this.live.add(src);
+    src.onended = () => this.live.delete(src);
+  },
+  stopAll() {
+    for (const s of this.live) { try { s.stop(); } catch (e) {} }
+    this.live.clear();
+  },
+  /** Training: the single note three times, evenly spaced. */
+  trainNote(midi) {
+    this.stopAll();
+    for (let i = 0; i < 3; i++) this.pluck(midi, i * 0.75, 0.85);
+  },
+  /** Single reveal (flash drill). */
+  once(midi) { this.stopAll(); this.pluck(midi, 0, 0.85); },
+  /** Correct answer: major triad on the note (root, M3, P5), strummed low → high. */
+  chord(midi) {
+    this.stopAll();
+    const voices = [midi, midi + 4, midi + 7];
+    if (midi >= 67) voices.unshift(midi - 12); // add a lower root for body on high notes
+    voices.forEach((m, i) => this.pluck(m, i * 0.045, i === 0 ? 0.6 : 0.5));
+  },
+  /** Wrong answer: soft, neutral low "bonk". */
+  wrong() {
+    if (!this.enabled()) return;
+    const t = this.ctx.currentTime + 0.02;
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(130, t);
+    o.frequency.exponentialRampToValueAtTime(92, t + 0.25);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.28, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
+    o.connect(g).connect(this.master);
+    o.start(t); o.stop(t + 0.4);
+  },
+};
+
+/* =====================================================================
+   FRETBOARD RENDERER (SVG)
+   Everything is laid out in "neck coordinates": a = along the neck
+   (from the string names, past the nut, up to fret 15) and c = across it.
+   pt(a, c) maps those to screen x/y for horizontal or vertical layouts and
+   for left-handed mirroring, so text always stays upright.
+   ===================================================================== */
+const SVGNS = "http://www.w3.org/2000/svg";
+function svgEl(tag, attrs, parent) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+function isVertical() {
+  const L = state.settings.layout;
+  if (L === "vertical") return true;
+  if (L === "horizontal") return false;
+  return window.innerWidth < 640 && window.innerHeight > window.innerWidth * 1.15;
+}
+
+function geometry() {
+  const v = isVertical();
+  const lefty = !!state.settings.lefty;
+  const g = v
+    ? { v, len: 800, C: 360, A0: 40, openW: 50, neckC0: 56, neckC1: 344, numC: 24, end: 784 }
+    : { v, len: 1000, C: 232, A0: 44, openW: 58, neckC0: 16, neckC1: 190, numC: 214, end: 986 };
+  g.nut = g.A0 + g.openW;
+  // Real fret spacing (each fret 2^(-1/12) narrower), scaled so fret 15 fits.
+  const K = 1 - Math.pow(2, -15.6 / 12);
+  g.fx = (n) => g.nut + (g.end - g.nut) * (1 - Math.pow(2, -n / 12)) / K;
+  g.fc = (f) => (f === 0 ? g.nut - g.openW / 2 : (g.fx(f - 1) + g.fx(f)) / 2);
+  g.zw = (f) => (f === 0 ? g.openW : g.fx(f) - g.fx(f - 1));
+  const W = g.neckC1 - g.neckC0, pad = W * 0.13;
+  g.sp = (W - 2 * pad) / 3;
+  // Player view: horizontal → high E on top (as you see it looking down);
+  // vertical → low G on the left (chord-chart style). Audience view reverses.
+  const player = state.settings.view === "player";
+  g.order = (s) => (v ? (player ? s : 3 - s) : (player ? 3 - s : s));
+  g.course = (s) => g.neckC0 + pad + g.order(s) * g.sp;
+  g.mid = (g.neckC0 + g.neckC1) / 2;
+  g.pt = (a, c) => (v ? [lefty ? g.C - c : c, a] : [lefty ? g.len - a : a, c]);
+  return g;
+}
+
+/**
+ * Draw the fretboard into `svg`.
+ * opt.target = {s, f}     position to mark
+ * opt.tone   = "orange" | "teal"
+ * opt.label  = pitch class to print inside the marker (or "?" for none)
+ * opt.heat   = true       draw the accuracy heatmap instead
+ */
+function renderBoard(svg, opt = {}) {
+  const g = geometry();
+  svg.innerHTML = "";
+  svg.setAttribute("viewBox", g.v ? `0 0 ${g.C} ${g.len}` : `0 0 ${g.len} ${g.C}`);
+  svg.classList.toggle("vertical", g.v);
+
+  const rect = (a1, a2, c1, c2, cls, parent = svg) => {
+    const [x1, y1] = g.pt(a1, c1), [x2, y2] = g.pt(a2, c2);
+    return svgEl("rect", { x: Math.min(x1, x2), y: Math.min(y1, y2), width: Math.abs(x2 - x1), height: Math.abs(y2 - y1), class: cls }, parent);
+  };
+  const line = (a1, c1, a2, c2, attrs) => {
+    const [x1, y1] = g.pt(a1, c1), [x2, y2] = g.pt(a2, c2);
+    return svgEl("line", { x1, y1, x2, y2, ...attrs }, svg);
+  };
+  const text = (a, c, str, attrs, parent = svg) => {
+    const [x, y] = g.pt(a, c);
+    const t = svgEl("text", { x, y, "text-anchor": "middle", "dominant-baseline": "central", ...attrs }, parent);
+    t.textContent = str;
+    return t;
+  };
+  const circle = (a, c, r, attrs) => {
+    const [cx, cy] = g.pt(a, c);
+    return svgEl("circle", { cx, cy, r, ...attrs }, svg);
+  };
+
+  // neck body and open-string zone
+  const nb = rect(g.nut, g.end, g.neckC0, g.neckC1, "bd-neck"); nb.setAttribute("rx", 3);
+  rect(g.A0, g.nut, g.neckC0, g.neckC1, "bd-open");
+
+  // inlays
+  for (const f of [3, 5, 7, 10, 15]) circle(g.fc(f), g.mid, 7, { class: "bd-inlay" });
+  const c12 = g.neckC0 + (g.neckC1 - g.neckC0) * 0.13;
+  circle(g.fc(12), c12 + g.sp * 0.5, 7, { class: "bd-inlay" });
+  circle(g.fc(12), c12 + g.sp * 2.5, 7, { class: "bd-inlay" });
+
+  // heatmap cells
+  if (opt.heat) {
+    for (let s = 0; s < 4; s++) {
+      for (let f = 0; f <= MAX_FRET; f++) {
+        const a1 = f === 0 ? g.A0 + 3 : g.fx(f - 1) + 3, a2 = f === 0 ? g.nut - 4 : g.fx(f) - 3;
+        const c = g.course(s);
+        const acc = accuracyOf(posKey(s, f));
+        const r = rect(a1, a2, c - g.sp / 2 + 2, c + g.sp / 2 - 2, "bd-cell" + (acc === null ? " empty" : ""));
+        r.setAttribute("rx", 3);
+        if (acc !== null) r.setAttribute("fill", heatColor(acc));
+        const p = state.pos[posKey(s, f)];
+        const tt = svgEl("title", {}, r);
+        tt.textContent = `${STRINGS[s].name} string, fret ${f}: ${noteName(pcOf(s, f))}` + (p ? ` · ${p.c}/${p.t} correct` : " · no data");
+      }
+    }
+  }
+
+  // frets and nut
+  for (let n = 1; n <= MAX_FRET; n++) line(g.fx(n), g.neckC0, g.fx(n), g.neckC1, { class: "bd-fret" });
+  rect(g.nut - 3.5, g.nut + 3.5, g.neckC0 - 2, g.neckC1 + 2, "bd-nut");
+
+  // highlighted course glow (drawn under the strings)
+  const t = opt.target;
+  const tone = opt.tone === "teal" ? " teal" : "";
+  if (t) line(g.A0 + 8, g.course(t.s), g.end - 4, g.course(t.s), { class: "bd-glow" + tone });
+
+  // strings: each course is two strings in unison
+  const widths = [2.1, 1.7, 1.35, 1.05];
+  const gap = g.v ? 3.6 : 3.4;
+  for (let s = 0; s < 4; s++) {
+    const c = g.course(s);
+    for (const o of [-gap / 2, gap / 2]) line(g.A0 + 8, c + o, g.end, c + o, { class: "bd-str", "stroke-width": widths[s] });
+    text(g.A0 / 2, c, STRINGS[s].name, { class: "bd-sname" + (t && t.s === s ? " on" : "") });
+  }
+
+  // fret numbers
+  for (let f = 0; f <= MAX_FRET; f++) {
+    text(g.fc(f), g.numC, String(f), { class: "bd-num" + (t && t.f === f ? " on" : "") });
+  }
+
+  // heat percentages (on top of strings for readability)
+  if (opt.heat) {
+    for (let s = 0; s < 4; s++) for (let f = 0; f <= MAX_FRET; f++) {
+      const acc = accuracyOf(posKey(s, f));
+      if (acc !== null) {
+        const tx = text(g.fc(f), g.course(s), String(Math.round(acc * 100)), { class: "bd-pct" });
+        tx.setAttribute("paint-order", "stroke");
+        tx.setAttribute("stroke", "rgba(0,0,0,.45)");
+        tx.setAttribute("stroke-width", "2.5");
+      }
+    }
+  }
+
+  // target marker
+  if (t) {
+    const a = g.fc(t.f), c = g.course(t.s);
+    const r = Math.min(g.v ? 22 : 18, g.zw(t.f) * 0.46, g.sp * 0.46);
+    circle(a, c, r, { class: "bd-pulse" + tone });
+    circle(a, c, r, { class: "bd-target" + tone });
+    if (opt.label === "?") {
+      text(a, c + 0.5, "?", { class: "bd-q", "font-size": r * 1.05 });
+    } else if (opt.label !== undefined && opt.label !== null) {
+      const names = PC_NAMES[opt.label].map(pretty);
+      if (names.length === 1) {
+        text(a, c + 0.5, names[0], { class: "bd-tlabel", "font-size": r * 1.05 });
+      } else {
+        text(a, c - r * 0.3, names[0], { class: "bd-tlabel", "font-size": r * 0.6 });
+        text(a, c + r * 0.36, names[1], { class: "bd-tlabel", "font-size": r * 0.6 });
+      }
+    }
+  }
+}
+
+function heatColor(acc) {
+  // orange (0) → amber (0.6) → teal (1)
+  const stops = [[0, [228, 96, 42]], [0.6, [227, 162, 59]], [1, [30, 138, 130]]];
+  let i = 0;
+  while (i < stops.length - 2 && acc > stops[i + 1][0]) i++;
+  const [p0, c0] = stops[i], [p1, c1] = stops[i + 1];
+  const k = Math.max(0, Math.min(1, (acc - p0) / (p1 - p0)));
+  const c = c0.map((v, j) => Math.round(v + (c1[j] - v) * k));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+}
+
+/* =====================================================================
+   5. NAVIGATION
+   ===================================================================== */
+const $ = (id) => document.getElementById(id);
+let currentView = "menu";
+const timers = { flash: [], quiz: null };
+
+function clearRunning() {
+  timers.flash.forEach(clearTimeout); timers.flash = [];
+  if (timers.quiz) { clearTimeout(timers.quiz); timers.quiz = null; }
+  Sound.stopAll();
+}
+function show(view) {
+  clearRunning();
+  document.querySelectorAll(".view").forEach((v) => v.classList.toggle("show", v.id === "view-" + view));
+  currentView = view;
+  $("navLevels").classList.toggle("active", view === "menu");
+  $("navStats").classList.toggle("active", view === "stats");
+  $("navSetup").classList.toggle("active", view === "settings");
+  window.scrollTo(0, 0);
+}
+const isTouch = () => window.matchMedia("(pointer: coarse)").matches;
+
+/* =====================================================================
+   6a. MENU
+   ===================================================================== */
+function renderMenu() {
+  const grid = $("levelGrid");
+  grid.innerHTML = "";
+  for (const L of LEVELS) {
+    const locked = L.id > state.unlocked;
+    const passed = !!state.passed[L.id];
+    const card = document.createElement("div");
+    card.className = "panel lvl" + (locked ? " locked" : "") + (passed ? " passed" : "");
+    const ticks = [...Array(MAX_FRET + 1).keys()].map((f) => `<i class="${L.frets.includes(f) ? "on" : ""}"></i>`).join("");
+    const best = state.best[L.id];
+    card.innerHTML = `
+      <div class="lvl-top"><span class="lvl-num">${String(L.id).padStart(2, "0")}</span>
+        <span class="led ${locked ? "" : passed ? "ok" : "on"}" title="${locked ? "Locked" : passed ? "Passed" : "Available"}"></span></div>
+      <div class="lvl-code">${L.code}</div>
+      <div class="lvl-name">${L.name}</div>
+      <div class="ticks">${ticks}</div>
+      <div class="ticks-legend"><span>0</span><span>5</span><span>10</span><span>15</span></div>
+      <div class="lvl-best">${passed ? "PASSED · " : ""}BEST ${best !== undefined ? best + "%" : "—"}</div>
+      <div class="lvl-actions">
+        <button class="btn teal" data-act="train">Train</button>
+        <button class="btn" data-act="quiz">Quiz</button>
+      </div>
+      <div class="lock-note">LOCKED · score 90% on level ${String(L.id - 1).padStart(2, "0")}</div>`;
+    card.querySelector('[data-act="train"]').onclick = () => startTraining(L.id);
+    card.querySelector('[data-act="quiz"]').onclick = () => startQuiz(L.id);
+    grid.appendChild(card);
+  }
+  // Review card
+  const rv = document.createElement("div");
+  rv.className = "panel lvl special";
+  const reviewFrets = reviewPositions().map((p) => p.f);
+  const ticks = [...Array(MAX_FRET + 1).keys()].map((f) => `<i class="${reviewFrets.includes(f) ? "on" : ""}"></i>`).join("");
+  rv.innerHTML = `
+    <div class="lvl-top"><span class="lvl-num">RV</span><span class="led amber"></span></div>
+    <div class="lvl-code">REVIEW MODE</div>
+    <div class="lvl-name">All unlocked positions</div>
+    <div class="ticks">${ticks}</div>
+    <div class="ticks-legend"><span>0</span><span>5</span><span>10</span><span>15</span></div>
+    <div class="lvl-best">WEAK SPOTS COME UP MORE OFTEN</div>
+    <div class="lvl-actions"><button class="btn primary" data-act="review">Start review</button><button class="btn dark" data-act="stats">Stats</button></div>`;
+  rv.querySelector('[data-act="review"]').onclick = () => startQuiz("review");
+  rv.querySelector('[data-act="stats"]').onclick = openStats;
+  grid.appendChild(rv);
+}
+function openMenu() { show("menu"); renderMenu(); }
+
+/* =====================================================================
+   6b. TRAINING
+   ===================================================================== */
+const train = { level: null, list: [], i: 0 };
+
+function startTraining(levelId) {
+  const L = levelById(levelId);
+  train.level = L;
+  train.list = positionsFor(L.trainFrets || L.frets);
+  train.i = 0;
+  show("train");
+  $("trCode").textContent = "Level " + String(L.id).padStart(2, "0") + " · " + L.code;
+  $("trName").textContent = L.name;
+  $("trIntro").textContent = L.intro;
+  renderTrainStep(true);
+}
+function renderTrainStep(play) {
+  const p = train.list[train.i];
+  const pc = pcOf(p.s, p.f), m = midiOf(p.s, p.f);
+  renderBoard($("trBoard"), { target: p, tone: "teal", label: pc });
+  $("trStep").textContent = `${String(train.i + 1).padStart(2, "0")} / ${String(train.list.length).padStart(2, "0")}`;
+  $("trProg").style.width = ((train.i + 1) / train.list.length) * 100 + "%";
+  $("trNote").textContent = noteName(pc);
+  $("trPos").innerHTML = `<span>String <b>${STRINGS[p.s].name}</b></span><span>Fret <b>${p.f}</b></span><span>Pitch <b>${pitchName(m)}</b></span><span><b>${freqOf(m).toFixed(1)}</b> Hz</span>`;
+  $("trHint").textContent = hintFor(p.s, p.f);
+  $("trPrev").disabled = train.i === 0;
+  const last = train.i === train.list.length - 1;
+  $("trNext").disabled = last;
+  $("trDoneMsg").textContent = last ? "Last position. Ready for the quiz?" : "Finished? Drill it, or go straight to the quiz.";
+  $("trQuiz").classList.toggle("primary", true);
+  if (play) Sound.trainNote(m);
+}
+function trainMove(d) {
+  const n = train.i + d;
+  if (n < 0 || n >= train.list.length) return;
+  train.i = n;
+  renderTrainStep(true);
+}
+
+/* =====================================================================
+   6c. FLASH DRILL
+   ===================================================================== */
+const flash = { level: null, deck: [], i: 0, paused: false, revealed: false, count: 0 };
+const FLASH_THINK = 2600, FLASH_SHOW = 1500;
+
+function shuffle(a) {
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function startFlash(levelId) {
+  const L = levelById(levelId);
+  flash.level = L;
+  flash.deck = shuffle(positionsFor(L.trainFrets || L.frets));
+  flash.i = 0; flash.count = 0; flash.paused = false;
+  show("flash");
+  $("flCode").textContent = "Level " + String(L.id).padStart(2, "0") + " · " + L.code;
+  $("flName").textContent = L.name;
+  $("flPause").textContent = "Pause";
+  flashCard();
+}
+function flashCard() {
+  timers.flash.forEach(clearTimeout); timers.flash = [];
+  if (flash.i >= flash.deck.length) { flash.deck = shuffle(flash.deck); flash.i = 0; }
+  const p = flash.deck[flash.i];
+  flash.revealed = false;
+  flash.count++;
+  renderBoard($("flBoard"), { target: p, tone: "orange", label: "?" });
+  $("flNote").textContent = "?";
+  $("flNote").className = "note-big";
+  $("flPos").innerHTML = `<span>String <b>${STRINGS[p.s].name}</b></span><span>Fret <b>${p.f}</b></span>`;
+  $("flCount").textContent = String(flash.count).padStart(2, "0");
+  runBar(FLASH_THINK);
+  if (!flash.paused) timers.flash.push(setTimeout(flashReveal, FLASH_THINK));
+}
+function runBar(ms) {
+  const bar = $("flBar");
+  bar.style.transition = "none";
+  bar.style.transform = "scaleX(1)";
+  void bar.offsetWidth; // restart transition
+  if (flash.paused) return;
+  bar.style.transition = `transform ${ms}ms linear`;
+  bar.style.transform = "scaleX(0)";
+}
+function flashReveal() {
+  if (flash.revealed) return;
+  timers.flash.forEach(clearTimeout); timers.flash = [];
+  flash.revealed = true;
+  const p = flash.deck[flash.i];
+  const pc = pcOf(p.s, p.f);
+  renderBoard($("flBoard"), { target: p, tone: "teal", label: pc });
+  $("flNote").textContent = noteName(pc);
+  $("flNote").className = "note-big teal";
+  const bar = $("flBar"); bar.style.transition = "none"; bar.style.transform = "scaleX(0)";
+  Sound.once(midiOf(p.s, p.f));
+  if (!flash.paused) timers.flash.push(setTimeout(() => { flash.i++; flashCard(); }, FLASH_SHOW));
+}
+function flashTogglePause() {
+  flash.paused = !flash.paused;
+  $("flPause").textContent = flash.paused ? "Resume" : "Pause";
+  if (flash.paused) {
+    timers.flash.forEach(clearTimeout); timers.flash = [];
+    const bar = $("flBar"); bar.style.transition = "none"; bar.style.transform = "scaleX(0)";
+  } else {
+    if (flash.revealed) { flash.i++; flashCard(); } else flashCard();
+  }
+}
+
+/* =====================================================================
+   7a. QUIZ
+   ===================================================================== */
+const QUIZ_LEN = 20, PASS_PCT = 90;
+const quiz = { mode: "level", level: null, list: [], i: 0, correct: 0, results: [], lastKey: null, miss: {}, asked: {}, cur: null, locked: false };
+
+function reviewPositions() {
+  const frets = new Set();
+  LEVELS.filter((L) => L.id <= state.unlocked).forEach((L) => L.frets.forEach((f) => frets.add(f)));
+  return positionsFor([...frets].sort((a, b) => a - b));
+}
+
+function startQuiz(which) {
+  const review = which === "review";
+  quiz.mode = review ? "review" : "level";
+  quiz.level = review ? null : levelById(which);
+  quiz.list = review ? reviewPositions() : positionsFor(quiz.level.frets);
+  quiz.i = 0; quiz.correct = 0; quiz.results = []; quiz.lastKey = null; quiz.miss = {}; quiz.asked = {};
+  show("quiz");
+  $("qzCode").textContent = review ? "Review mode" : "Level " + String(quiz.level.id).padStart(2, "0") + " · " + quiz.level.code;
+  $("qzName").textContent = review ? "All unlocked positions" : quiz.level.name;
+  $("qzLeds").innerHTML = Array.from({ length: QUIZ_LEN }, () => '<span class="led"></span>').join("");
+  nextQuestion();
+}
+
+/**
+ * Weighted random pick: never the same position twice in a row; positions
+ * missed this session, weak positions overall, and positions not yet asked
+ * this quiz all come up more often.
+ */
+function pickPosition() {
+  let cands = quiz.list.filter((p) => p.key !== quiz.lastKey);
+  if (!cands.length) cands = quiz.list;
+  const weights = cands.map((p) => {
+    const acc = accuracyOf(p.key);
+    let w = 1 + 2.5 * (1 - (acc === null ? 0.6 : acc));
+    w += 3 * (quiz.miss[p.key] || 0);
+    if (!quiz.asked[p.key]) w *= 2;
+    return w;
+  });
+  let r = Math.random() * weights.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < cands.length; i++) { r -= weights[i]; if (r <= 0) return cands[i]; }
+  return cands[cands.length - 1];
+}
+
+function nextQuestion() {
+  if (timers.quiz) { clearTimeout(timers.quiz); timers.quiz = null; }
+  if (quiz.i >= QUIZ_LEN) return finishQuiz();
+  const p = pickPosition();
+  quiz.cur = p; quiz.lastKey = p.key; quiz.asked[p.key] = true; quiz.locked = false;
+  renderBoard($("qzBoard"), { target: p, tone: "orange", label: "?" });
+  $("qzPos").innerHTML = `<span>String <b>${STRINGS[p.s].name}</b></span><span>Fret <b>${p.f}</b></span>`;
+  $("qzCount").textContent = `${String(quiz.i + 1).padStart(2, "0")}/${QUIZ_LEN}`;
+  $("qzScore").textContent = String(quiz.correct);
+  const leds = $("qzLeds").children;
+  for (let k = 0; k < leds.length; k++) leds[k].classList.toggle("cur", k === quiz.i);
+  const inp = $("qzInput");
+  inp.disabled = false; inp.value = "";
+  setFb("", "Awaiting input.", "");
+  if (!isTouch()) inp.focus();
+}
+
+function setFb(kind, main, sub) {
+  const fb = $("qzFb");
+  fb.className = "fb" + (kind ? " " + kind : "");
+  $("qzFbLed").className = "led big" + (kind === "ok" ? " ok" : kind === "bad" ? " on" : kind === "warn" ? " amber" : "");
+  $("qzFbText").innerHTML = `<b>${main}</b>${sub ? `<span class="fb-sub">${sub}</span>` : ""}`;
+}
+
+function submitAnswer() {
+  if (currentView !== "quiz") return;
+  if (quiz.locked) { quiz.i++; nextQuestion(); return; } // Enter skips the pause
+  const raw = $("qzInput").value.trim();
+  const tokens = parseAnswer(raw);
+  if (!tokens) {
+    setFb("warn", raw ? "Not a note name" : "Type a note", "Use letters A–G with # or b, e.g. F  or  F# Gb");
+    return;
+  }
+  const p = quiz.cur;
+  const pc = pcOf(p.s, p.f);
+  const verdict = judge(tokens, pc);
+  const ok = verdict === "correct";
+
+  // record stats
+  const st = state.pos[p.key] || (state.pos[p.key] = { c: 0, t: 0 });
+  st.t++; if (ok) st.c++;
+  saveState();
+
+  quiz.results.push({ ...p, ok, answer: raw });
+  if (ok) quiz.correct++; else quiz.miss[p.key] = (quiz.miss[p.key] || 0) + 1;
+  $("qzLeds").children[quiz.i].classList.add(ok ? "ok" : "on");
+  $("qzScore").textContent = String(quiz.correct);
+  quiz.locked = true;
+  $("qzInput").disabled = true;
+
+  renderBoard($("qzBoard"), { target: p, tone: ok ? "teal" : "orange", label: pc });
+  const shown = [...tokens].map(pretty).join(" ");
+  if (ok) {
+    setFb("ok", "Correct · " + noteName(pc), `${STRINGS[p.s].name} string, fret ${p.f} · ${pitchName(midiOf(p.s, p.f))} major chord`);
+    Sound.chord(midiOf(p.s, p.f));
+  } else if (verdict === "partial") {
+    setFb("bad", "Half right · " + noteName(pc), "Sharp/flat notes need both names, e.g. " + PC_NAMES[pc].join(" "));
+    Sound.wrong();
+  } else {
+    setFb("bad", "Incorrect · it's " + noteName(pc), `You entered ${shown}. Press Enter to continue.`);
+    Sound.wrong();
+  }
+  timers.quiz = setTimeout(() => { quiz.i++; nextQuestion(); }, ok ? 1400 : 2800);
+}
+
+/** On-screen note keys build the answer: letters start a new name, ♯/♭ attach to the last letter. */
+function keyPress(k) {
+  if (k === "enter") return submitAnswer();
+  const inp = $("qzInput");
+  if (inp.disabled) return;
+  let v = inp.value;
+  if (k === "del") v = v.replace(/\s+$/, "").slice(0, -1).replace(/\s+$/, "");
+  else if (/^[A-G]$/.test(k)) v = (v && !/\s$/.test(v) ? v + " " : v) + k;
+  else if (k === "#" || k === "b") { v = v.replace(/\s+$/, ""); if (/[A-Ga-g]$/.test(v)) v += k; }
+  inp.value = v;
+}
+
+/* =====================================================================
+   7b. RESULTS
+   ===================================================================== */
+function finishQuiz() {
+  const pct = Math.round((quiz.correct / QUIZ_LEN) * 100);
+  const review = quiz.mode === "review";
+  const L = quiz.level;
+  let unlockedNow = false;
+  if (!review) {
+    state.best[L.id] = Math.max(state.best[L.id] || 0, pct);
+    if (pct >= PASS_PCT) {
+      state.passed[L.id] = true;
+      if (L.id < LEVELS.length && state.unlocked < L.id + 1) { state.unlocked = L.id + 1; unlockedNow = true; }
+    }
+    saveState();
+  }
+  show("results");
+  $("rsCode").textContent = review ? "Review mode" : "Level " + String(L.id).padStart(2, "0") + " · " + L.code;
+  $("rsName").textContent = review ? "All unlocked positions" : L.name;
+  $("rsPct").innerHTML = `${pct}<small>%</small>`;
+  const pass = pct >= PASS_PCT;
+  $("rsLed").className = "led big " + (pass ? "ok" : "on");
+  let verdict;
+  if (review) verdict = pass ? "Systems nominal" : "Keep reviewing";
+  else if (pass && L.id === LEVELS.length) verdict = "Mission complete";
+  else if (pass) verdict = unlockedNow ? `Pass · level ${String(L.id + 1).padStart(2, "0")} unlocked` : "Pass";
+  else verdict = `Below ${PASS_PCT}% · try again`;
+  $("rsVerdict").textContent = verdict;
+  $("rsDetail").innerHTML = `<span>Correct <b>${quiz.correct}/${QUIZ_LEN}</b></span>` +
+    (review ? "" : `<span>Best <b>${state.best[L.id]}%</b></span><span>Pass mark <b>${PASS_PCT}%</b></span>`);
+
+  const missed = new Map();
+  quiz.results.filter((r) => !r.ok).forEach((r) => missed.set(r.key, r));
+  $("rsMissedWrap").hidden = missed.size === 0;
+  $("rsMissed").innerHTML = [...missed.values()]
+    .map((r) => `<span class="chip">${STRINGS[r.s].name} · fret ${r.f} = <b>${noteName(pcOf(r.s, r.f))}</b></span>`).join("");
+
+  const hasNext = !review && pass && L.id < LEVELS.length;
+  $("rsNext").hidden = !hasNext;
+  $("rsTrain").hidden = review;
+  $("rsRetry").textContent = review ? "New review" : "Retry quiz";
+}
+
+/* =====================================================================
+   8a. STATS
+   ===================================================================== */
+function openStats() {
+  show("stats");
+  renderBoard($("stBoard"), { heat: true });
+  let c = 0, t = 0;
+  const perPc = Array.from({ length: 12 }, () => ({ c: 0, t: 0 }));
+  for (const k in state.pos) {
+    const [s, f] = k.split("-").map(Number);
+    const p = state.pos[k];
+    c += p.c; t += p.t;
+    const pc = pcOf(s, f);
+    perPc[pc].c += p.c; perPc[pc].t += p.t;
+  }
+  $("stTotal").textContent = String(t);
+  $("stAcc").textContent = t ? Math.round((c / t) * 100) + "%" : "—";
+  $("stPassed").textContent = Object.keys(state.passed).length + "/" + LEVELS.length;
+  $("stNotes").innerHTML = perPc.map((p, pc) => {
+    const acc = p.t ? p.c / p.t : null;
+    const h = acc === null ? 2 : Math.max(4, acc * 100);
+    return `<div class="bcol" title="${noteName(pc)}: ${p.t ? p.c + "/" + p.t : "no data"}">
+      <span class="bp">${acc === null ? "—" : Math.round(acc * 100)}</span>
+      <div class="bfill ${acc === null ? "none" : ""}" style="height:${h}%;${acc !== null ? "background:" + heatColor(acc) : ""}"></div>
+      <span class="bl">${noteShort(pc).replace("/", "<br>")}</span></div>`;
+  }).join("");
+  $("stLevels").innerHTML = `<tr><th>LVL</th><th>SECTOR</th><th>STATUS</th><th>BEST</th></tr>` + LEVELS.map((L) => {
+    const status = L.id > state.unlocked ? "Locked" : state.passed[L.id] ? "Passed" : "Open";
+    const led = L.id > state.unlocked ? "" : state.passed[L.id] ? "ok" : "on";
+    return `<tr><td>${String(L.id).padStart(2, "0")}</td><td>${L.name}</td><td><span class="led ${led}" style="vertical-align:-1px;margin-right:6px"></span>${status}</td><td>${state.best[L.id] !== undefined ? state.best[L.id] + "%" : "—"}</td></tr>`;
+  }).join("");
+}
+
+let resetArmed = null;
+function onReset() {
+  const b = $("stReset");
+  if (!resetArmed) {
+    b.classList.add("armed"); b.textContent = "Tap again to confirm";
+    resetArmed = setTimeout(() => { b.classList.remove("armed"); b.textContent = "Reset progress"; resetArmed = null; }, 4000);
+    return;
+  }
+  clearTimeout(resetArmed); resetArmed = null;
+  const settings = state.settings;
+  state = defaultState();
+  state.settings = settings; // keep sound/layout preferences
+  saveState();
+  b.classList.remove("armed"); b.textContent = "Progress cleared";
+  setTimeout(() => { b.textContent = "Reset progress"; }, 1800);
+  openStats();
+}
+
+/* =====================================================================
+   8b. SETTINGS
+   ===================================================================== */
+function openSettings() { show("settings"); renderSettings(); }
+function renderSettings() {
+  document.querySelectorAll(".seg").forEach((seg) => {
+    const key = seg.dataset.setting;
+    seg.querySelectorAll("button").forEach((b) => b.classList.toggle("on", String(state.settings[key]) === b.dataset.v));
+  });
+  const v = isVertical();
+  const player = state.settings.view === "player";
+  $("viewDesc").textContent = v
+    ? (player ? "Vertical neck: low G on the left, like a chord chart." : "Vertical neck: high E on the left.")
+    : (player ? "High E on top, the way you see the neck looking down while playing (like tab)." : "Low G on top, the way someone facing you sees it.");
+  $("setPrevTag").textContent = (v ? "Vertical" : "Horizontal") + " · " + (state.settings.lefty ? "left-handed" : "right-handed");
+  renderBoard($("setBoard"), { target: { s: 0, f: 3 }, tone: "teal", label: pcOf(0, 3) });
+}
+function updateSoundUI() {
+  const on = !state.settings.muted && state.settings.volume > 0;
+  $("ledSound").className = "led" + (on ? " ok" : "");
+  $("muteLabel").textContent = state.settings.muted ? "Muted" : "Sound";
+  $("btnMute").setAttribute("aria-pressed", String(!state.settings.muted));
+  $("vol").value = state.settings.volume;
+}
+
+/** Re-draw whatever board is on screen (after resize or settings change). */
+function rerenderCurrent() {
+  if (currentView === "train") renderTrainStep(false);
+  else if (currentView === "settings") renderSettings();
+  else if (currentView === "stats") renderBoard($("stBoard"), { heat: true });
+  else if (currentView === "quiz" && quiz.cur) {
+    const p = quiz.cur;
+    renderBoard($("qzBoard"), quiz.locked
+      ? { target: p, tone: quiz.results[quiz.results.length - 1].ok ? "teal" : "orange", label: pcOf(p.s, p.f) }
+      : { target: p, tone: "orange", label: "?" });
+  } else if (currentView === "flash" && flash.deck.length) {
+    const p = flash.deck[flash.i];
+    renderBoard($("flBoard"), flash.revealed ? { target: p, tone: "teal", label: pcOf(p.s, p.f) } : { target: p, tone: "orange", label: "?" });
+  }
+}
+
+/* =====================================================================
+   INIT & EVENTS
+   ===================================================================== */
+function init() {
+  // header
+  $("brand").onclick = openMenu;
+  $("navLevels").onclick = openMenu;
+  $("navStats").onclick = openStats;
+  $("navSetup").onclick = openSettings;
+  $("btnMute").onclick = () => {
+    state.settings.muted = !state.settings.muted;
+    if (!state.settings.muted && state.settings.volume === 0) state.settings.volume = 60;
+    saveState(); Sound.ensure(); Sound.applyVolume(); updateSoundUI();
+    if (state.settings.muted) Sound.stopAll();
+  };
+  $("vol").oninput = (e) => {
+    state.settings.volume = Number(e.target.value);
+    if (state.settings.volume > 0) state.settings.muted = false;
+    Sound.ensure(); Sound.applyVolume(); updateSoundUI();
+  };
+  $("vol").onchange = saveState;
+
+  // training
+  $("trPrev").onclick = () => trainMove(-1);
+  $("trNext").onclick = () => trainMove(1);
+  $("trReplay").onclick = () => { const p = train.list[train.i]; Sound.trainNote(midiOf(p.s, p.f)); };
+  $("trMenu").onclick = openMenu;
+  $("trFlash").onclick = () => startFlash(train.level.id);
+  $("trQuiz").onclick = () => startQuiz(train.level.id);
+
+  // flash
+  $("flExit").onclick = () => startTraining(flash.level.id);
+  $("flPause").onclick = flashTogglePause;
+  $("flQuiz").onclick = () => startQuiz(flash.level.id);
+  $("flBoard").addEventListener("click", () => { if (!flash.revealed) flashReveal(); });
+
+  // quiz
+  $("qzForm").addEventListener("submit", (e) => { e.preventDefault(); submitAnswer(); });
+  $("qzKeys").addEventListener("pointerdown", (e) => { if (e.target.closest(".key")) e.preventDefault(); }); // keep phone keyboard closed
+  $("qzKeys").addEventListener("click", (e) => { const k = e.target.closest(".key"); if (k) keyPress(k.dataset.k); });
+  $("qzQuit").onclick = openMenu;
+
+  // results
+  $("rsMenu").onclick = openMenu;
+  $("rsTrain").onclick = () => quiz.level && startTraining(quiz.level.id);
+  $("rsRetry").onclick = () => startQuiz(quiz.mode === "review" ? "review" : quiz.level.id);
+  $("rsNext").onclick = () => quiz.level && startTraining(quiz.level.id + 1);
+
+  // stats & settings
+  $("stReset").onclick = onReset;
+  document.querySelectorAll(".seg").forEach((seg) => {
+    seg.addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      const key = seg.dataset.setting;
+      state.settings[key] = key === "lefty" ? b.dataset.v === "true" : b.dataset.v;
+      saveState(); renderSettings();
+    });
+  });
+  $("setTest").onclick = () => {
+    Sound.ensure(); Sound.stopAll();
+    Sound.pluck(55, 0, 0.85);
+    setTimeout(() => Sound.chord(55), 900);
+  };
+
+  // keyboard shortcuts
+  document.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    // a focused button already handles Enter/Space itself
+    const onButton = e.target.closest && e.target.closest("button");
+    if (onButton && (e.key === "Enter" || e.key === " ")) return;
+    if (currentView === "train") {
+      if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); trainMove(1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); trainMove(-1); }
+      else if (e.key === "r" || e.key === "R") $("trReplay").click();
+    } else if (currentView === "quiz") {
+      // Enter while locked (input disabled → form can't submit) skips the pause
+      if (e.key === "Enter" && quiz.locked) { e.preventDefault(); submitAnswer(); }
+    } else if (currentView === "flash") {
+      if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!flash.revealed) flashReveal(); }
+    }
+    if (e.key === "Escape" && currentView !== "menu") openMenu();
+  });
+
+  // unlock audio on the first gesture (required by mobile browsers)
+  const unlock = () => { Sound.ensure(); window.removeEventListener("pointerdown", unlock); window.removeEventListener("keydown", unlock); };
+  window.addEventListener("pointerdown", unlock);
+  window.addEventListener("keydown", unlock);
+
+  // re-layout the neck when switching between portrait/landscape
+  let lastV = isVertical(), rt = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(rt);
+    rt = setTimeout(() => { const v = isVertical(); if (v !== lastV) { lastV = v; rerenderCurrent(); } }, 120);
+  });
+
+  updateSoundUI();
+  openMenu();
+}
+
+// Small hook for automated tests / console tinkering.
+window.MFT = { parseAnswer, judge, pcOf, midiOf, noteName, hintFor, synthPluck, LEVELS, get state() { return state; } };
+
+init();
+</script>
+</body>
+</html>
