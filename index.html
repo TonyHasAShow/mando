@@ -3138,6 +3138,35 @@ const mc = {
 };
 
 /* ---------- microphone ---------- */
+/** Turn a getUserMedia failure into a specific fix for this device. */
+async function micDiagnose(e) {
+  const name = (e && e.name) || "Error", raw = (e && e.message) || "";
+  const detail = ` (Details: ${name}${raw ? ": " + raw : ""})`;
+  let perm = null;
+  try { perm = (await navigator.permissions.query({ name: "microphone" })).state; } catch (_) { /* not supported */ }
+  const ua = navigator.userAgent, touch = "ontouchend" in document;
+  const iOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && touch);
+  const mac = /Macintosh/.test(ua) && !touch, win = /Windows/.test(ua), android = /Android/.test(ua);
+  let framed = false;
+  try { framed = window.self !== window.top; } catch (_) { framed = true; }
+  if (framed) return "This copy of the app is shown inside another page, which can't use the microphone. Open it directly at its https://…github.io address." + detail;
+  if (name === "NotAllowedError" || name === "SecurityError" || name === "PermissionDeniedError") {
+    // site allowed but still refused, or the browser says so: the operating system is blocking the browser
+    if (/system/i.test(raw) || perm === "granted") {
+      if (mac) return "Your Mac is blocking the browser from using the microphone. System Settings → Privacy & Security → Microphone → turn on your browser, then quit and reopen it." + detail;
+      if (win) return "Windows is blocking the browser from using the microphone. Settings → Privacy & security → Microphone → turn on Microphone access and \"Let desktop apps access your microphone\", then restart the browser." + detail;
+      if (android) return "Android is blocking the browser from using the microphone. Settings → Apps → your browser → Permissions → Microphone → Allow." + detail;
+      if (iOS) return "iOS is blocking the microphone. Settings → Safari (or your browser) → Microphone → Allow, then reload." + detail;
+      return "Your device's privacy settings are blocking the browser from using the microphone." + detail;
+    }
+    if (iOS) return "Microphone blocked. Settings → Safari → Microphone → Ask or Allow, then reload. If the link opened inside another app, open it in Safari instead." + detail;
+    return "Microphone blocked for this site. Click the icon left of the web address, set Microphone to Allow, then reload the page." + detail;
+  }
+  if (name === "NotFoundError" || name === "DevicesNotFoundError") return "No microphone found. Plug one in or check your device's sound settings." + detail;
+  if (name === "NotReadableError" || name === "TrackStartError" || name === "AbortError")
+    return "The microphone is busy or unavailable. Close other apps using it (Zoom, Teams, voice recorders), then try again." + detail;
+  return "Couldn't open a microphone." + detail;
+}
 async function micStart() {
   if (MIC.on) return true;
   const fail = (msg) => { setMicStatus("bad", msg); return false; };
@@ -3146,13 +3175,14 @@ async function micStart() {
   const ctx = Sound.ensure();
   if (!ctx) return fail("This browser doesn't support web audio.");
   setMicStatus("warn", "Waiting for permission… allow the microphone when your browser asks.");
+  const want = { audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } };
   try {
-    MIC.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    MIC.stream = await navigator.mediaDevices.getUserMedia(want);
   } catch (e) {
-    return fail(e && e.name === "NotAllowedError"
-      ? "Microphone blocked. Allow it for this site in your browser's settings, then try again."
-      : e && e.name === "NotFoundError" ? "No microphone found. Plug one in or check your device's sound settings."
-      : "Couldn't open a microphone" + (e && e.name ? ` (${e.name})` : "") + ".");
+    // some devices reject the processing options: retry with a plain request
+    if (e && (e.name === "OverconstrainedError" || e.name === "TypeError")) {
+      try { MIC.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e2) { return fail(await micDiagnose(e2)); }
+    } else return fail(await micDiagnose(e));
   }
   if (ctx.state === "suspended") await ctx.resume();
   MIC.src = ctx.createMediaStreamSource(MIC.stream);
