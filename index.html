@@ -443,6 +443,29 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;font-family:var(--f-mo
 @media (hover:hover){.bd-hit:hover{fill:rgba(255,255,255,.07)}}
 .quick-row{grid-template-columns:1.6fr 1.2fr 1.2fr 1fr 1fr}
 
+/* ---------- v4: microphone mode + tuner ---------- */
+.gamecard.mic{border-left-color:var(--amber)}
+.mic-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px}
+.tuner{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin-top:14px;
+  background:var(--screen);color:var(--screen-line);border-radius:8px;padding:14px 18px}
+.tn-note{min-width:120px;font-family:var(--f-display);font-weight:700;font-size:40px;line-height:1}
+.tn-note small{display:block;font-family:var(--f-mono);font-size:12px;font-weight:500;letter-spacing:.1em;color:#a39d90;margin-top:6px;text-transform:uppercase}
+.tn-label{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.16em;color:#8d877a;text-transform:uppercase}
+.tn-cents{position:relative;height:22px;margin-top:4px;border-radius:4px;
+  background:linear-gradient(90deg,rgba(228,96,42,.35),rgba(227,162,59,.25) 30%,rgba(30,138,130,.45) 45%,rgba(30,138,130,.45) 55%,rgba(227,162,59,.25) 70%,rgba(228,96,42,.35))}
+.tn-cents .tick{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--screen-line);opacity:.6}
+.tn-cents .needle{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;border-radius:2px;background:#fff;transition:left .08s linear}
+.tn-cents .needle.good{background:#45c2b7;box-shadow:0 0 8px #45c2b7}
+.tn-cents .needle.near{background:var(--amber)}
+.tn-cents .needle.off{background:var(--orange)}
+.tn-cents .needle.idle{opacity:.25}
+.tn-level{position:relative;height:8px;margin-top:4px;border-radius:4px;background:#45433e;overflow:visible}
+.tn-level i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,var(--teal),#45c2b7);transition:width .05s linear}
+.tn-level b{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--amber)}
+.tuner.compact{padding:8px 14px;gap:14px}
+.tuner.compact .tn-note{font-size:26px;min-width:96px}
+.tuner.compact .tn-note small{font-size:10.5px;margin-top:3px}
+
 /* ---------- responsive ---------- */
 @media (max-width:860px){
   .briefing{grid-template-columns:1fr}
@@ -516,6 +539,11 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;font-family:var(--f-mo
   .find-readouts .v.time{font-size:30px}
   .pick-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
   .screen-tag .row > span:last-child{display:none}
+  .tuner{grid-template-columns:minmax(0,1fr);gap:10px}
+  #mcPlay .stage-head [data-mic-status]{display:none}
+  .tuner.compact{grid-template-columns:auto minmax(0,1fr)}
+  .tuner.compact .tn-label{display:none}
+  .tuner.compact .tn-cents{margin-top:0}
 }
 </style>
 </head>
@@ -611,6 +639,18 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;font-family:var(--f-mo
       <button class="btn primary" id="gmRandom">Random note</button>
       <button class="btn dark" id="gmRun">Run × 5</button>
       <button class="btn" id="gmPick">Pick a note</button>
+    </div>
+  </div>
+
+  <div class="panel gamecard mic">
+    <div style="min-width:0;flex:1 1 320px">
+      <div class="label">Live · microphone</div>
+      <div class="h2" style="margin-top:2px">Play on your mandolin</div>
+      <div class="d-desc">The app names a note and listens: play it on your real mandolin. "Play a note" or "Play every G" in every octave. Includes a tuner.</div>
+      <div class="game-stats" id="gmMicStats"></div>
+    </div>
+    <div class="game-actions">
+      <button class="btn primary" id="gmMic">Start listening ▸</button>
     </div>
   </div>
 
@@ -1001,6 +1041,95 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;font-family:var(--f-mo
   </div>
 </section>
 
+<!-- ================================================================
+     VIEW: PLAY ON YOUR MANDOLIN (microphone)
+     ================================================================ -->
+<section class="view" id="view-mic">
+  <div id="mcSetup">
+    <div class="panel">
+      <div class="label">Live input · microphone</div>
+      <div class="h1">Play on your mandolin</div>
+      <p class="muted" style="margin:6px 0 0;max-width:80ch">The app listens through your microphone and checks the note you play. Works best in a quiet room, with the phone or laptop about an arm's length from the mandolin. Pluck clearly and let each note ring.</p>
+      <div class="mic-row">
+        <button class="btn primary" id="mcEnable">Enable microphone</button>
+        <span class="row" style="gap:8px"><span class="led" data-mic-led></span><span class="muted" data-mic-status>Microphone off.</span></span>
+      </div>
+      <div class="tuner">
+        <div class="tn-note"><span data-t="note">–</span><small data-t="pitch">listening</small></div>
+        <div class="tn-meters">
+          <div class="tn-label"><span>♭ flat</span><span>in tune</span><span>sharp ♯</span></div>
+          <div class="tn-cents"><i class="tick"></i><i class="needle idle" data-t="needle"></i></div>
+          <div class="tn-label" style="margin-top:8px"><span>Input level</span><span></span><span>gate ▾</span></div>
+          <div class="tn-level"><i data-t="level"></i><b data-t="gate"></b></div>
+        </div>
+      </div>
+      <div class="spread" style="margin-top:12px">
+        <span class="muted" style="font-size:13px">Sensitivity: raise it if notes aren't picked up, lower it if room noise triggers notes. The needle doubles as a tuner.</span>
+        <div class="seg" id="mcSens"><button data-v="low">Low</button><button data-v="med">Medium</button><button data-v="high">High</button></div>
+      </div>
+    </div>
+    <p class="section-note" id="mcNeedMic">Enable the microphone to start.</p>
+    <div class="mode-grid">
+      <div class="panel">
+        <div class="label">Mode 1</div>
+        <div class="h2">Play a note</div>
+        <div class="d-desc">10 notes, one at a time. Play each on any string, in any octave. Timed.</div>
+        <div class="d-meta" id="mcNoteBest"></div>
+        <button class="btn primary" id="mcGoNote" data-needs-mic>Start ▸</button>
+      </div>
+      <div class="panel">
+        <div class="label">Mode 2</div>
+        <div class="h2">Play every note</div>
+        <div class="d-desc">Play one note in every octave the neck has, e.g. every G: G3, G4, G5 and G6. Timed.</div>
+        <div class="d-meta" id="mcEveryBest"></div>
+        <button class="btn dark" id="mcGoEvery" data-needs-mic>Random note ▸</button>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:var(--gap)">
+      <div class="spread"><div><div class="label">Mode 2</div><div class="h2">Play every… pick a note</div></div><span class="label">Your best time under each note</span></div>
+      <div class="pick-grid" id="mcPick"></div>
+    </div>
+  </div>
+
+  <div id="mcPlay" hidden>
+    <div class="panel">
+      <div class="stage-head">
+        <div>
+          <div class="label" id="mcMode"></div>
+          <div class="h1" id="mcTitle"></div>
+        </div>
+        <span class="row" style="gap:8px"><span class="led" data-mic-led></span><span class="label" data-mic-status></span></span>
+      </div>
+      <div class="find-readouts">
+        <div><div class="label">Time</div><div class="v time" id="mcTime">0.0 s</div></div>
+        <div><div class="label">Progress</div><div class="v" id="mcProg"></div></div>
+        <div><div class="label">Wrong notes</div><div class="v" id="mcWrong"></div></div>
+        <div><div class="label" id="mcBestLabel">Best</div><div class="v" id="mcBest"></div></div>
+      </div>
+      <div class="leds" id="mcLeds"></div>
+      <div class="fb" style="margin-top:12px" id="mcFb"><span class="led big" id="mcFbLed"></span><span id="mcFbText"></span></div>
+      <div class="tuner compact">
+        <div class="tn-note"><span data-t="note">–</span><small data-t="pitch">listening</small></div>
+        <div class="tn-meters">
+          <div class="tn-label"><span>♭ flat</span><span>in tune</span><span>sharp ♯</span></div>
+          <div class="tn-cents"><i class="tick"></i><i class="needle idle" data-t="needle"></i></div>
+          <div class="tn-label" style="margin-top:8px"><span>Input level</span><span></span><span>gate ▾</span></div>
+          <div class="tn-level"><i data-t="level"></i><b data-t="gate"></b></div>
+        </div>
+      </div>
+      <div class="screen">
+        <div class="screen-tag"><span>Fretboard display</span><span class="row"><button class="tag-btn" data-toggle="names" title="Show or hide the open-string names">Names</button><span>Mode: listen</span></span></div>
+        <svg class="board" id="mcBoard" aria-label="Mandolin fretboard"></svg>
+      </div>
+      <div class="actions">
+        <button class="btn" id="mcQuit">◂ Modes</button>
+        <button class="btn dark" id="mcRestart">Restart</button>
+        <button class="btn primary grow" id="mcNext" hidden>Next ▸</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 </main>
 <footer><span>MFT-1 · Mandolin fretboard trainer</span><span>Tuning G3 · D4 · A4 · E5 · frets 0–15</span></footer>
 
@@ -1193,11 +1322,13 @@ function defaultState() {
     best: {},             // levelId → best %
     passed: {},           // levelId → true
     pos: {},              // "s-f" → { c: correct, t: total }
-    settings: { muted: false, volume: 70, view: "player", lefty: false, layout: "auto", showNames: true, menuTab: "notes" },
+    settings: { muted: false, volume: 70, view: "player", lefty: false, layout: "auto", showNames: true, menuTab: "notes", micSens: "med" },
     // major-scale track
     scale: { unlocked: 0, passed: {}, best: {}, keys: {}, types: {} },
     // Find Every Note game: best seconds per pitch class, best 5-note run
     find: { best: {}, runBest: null, plays: 0 },
+    // Play on your mandolin: best 10-note time, best 'play every' time per pitch class
+    mic: { noteBest: null, every: {}, plays: 0 },
   };
 }
 /**
@@ -1235,6 +1366,7 @@ function loadState() {
         settings: { ...d.settings, ...(s.settings || {}) },
         scale: { ...d.scale, ...(s.scale || {}) },
         find: { ...d.find, ...(s.find || {}), best: { ...((s.find || {}).best || {}) } },
+        mic: { ...d.mic, ...(s.mic || {}), every: { ...((s.mic || {}).every || {}) } },
       };
     }
   } catch (e) { /* ignore corrupt or blocked storage */ }
@@ -1618,10 +1750,12 @@ function clearRunning() {
   timers.seq.forEach(clearTimeout); timers.seq = [];
   if (timers.quiz) { clearTimeout(timers.quiz); timers.quiz = null; }
   if (typeof fd !== "undefined" && fd.running) { fd.running = false; if (fd.raf) cancelAnimationFrame(fd.raf); }
+  if (typeof mc !== "undefined" && mc.running) { mc.running = false; if (mc.raf) cancelAnimationFrame(mc.raf); }
   Sound.stopAll();
 }
 function show(view) {
   clearRunning();
+  if (view !== "mic" && typeof MIC !== "undefined" && MIC.on) micStop();
   document.querySelectorAll(".view").forEach((v) => v.classList.toggle("show", v.id === "view-" + view));
   currentView = view;
   $("navLevels").classList.toggle("active", view === "menu");
@@ -1826,6 +1960,9 @@ function renderMenu() {
   $("gmStats").innerHTML = `<span>Records <b>${recs.length}/12</b></span>` +
     `<span>Fastest <b>${fastest !== null ? noteShort(+fastest) + " " + fmtTime(fb[fastest]) : "—"}</b></span>` +
     `<span>Best run <b>${state.find.runBest ? fmtTime(state.find.runBest) : "—"}</b></span>`;
+  const me = Object.keys(state.mic.every).length;
+  $("gmMicStats").innerHTML = `<span>Best 10 notes <b>${state.mic.noteBest ? fmtTime(state.mic.noteBest) : "—"}</b></span>` +
+    `<span>Play-every records <b>${me}/12</b></span>`;
 }
 
 function openMenu(tab) {
@@ -2927,6 +3064,355 @@ function findRestart() {
   if (fd.mode === "run") startFind("run"); else startRound(fd.pc);
 }
 
+/* =====================================================================
+   11. PITCH DETECTION (YIN)
+   de Cheveigné & Kawahara's YIN on one analysis window. Tuned for the
+   mandolin's range (G3 196 Hz to about G6 1568 Hz at fret 15).
+   Returns { freq, clarity (0–1), rms }; freq = 0 when nothing pitched.
+   ===================================================================== */
+function detectPitch(buf, sr, minF = 150, maxF = 2200) {
+  const N = buf.length, W = Math.floor(N / 2);
+  let rms = 0;
+  for (let i = 0; i < N; i++) rms += buf[i] * buf[i];
+  rms = Math.sqrt(rms / N);
+  const tauMin = Math.max(2, Math.floor(sr / maxF));
+  const tauMax = Math.min(W - 2, Math.ceil(sr / minF));
+  // difference function
+  const d = new Float32Array(tauMax + 2);
+  for (let tau = 1; tau <= tauMax + 1; tau++) {
+    let s = 0;
+    for (let i = 0; i < W; i++) { const x = buf[i] - buf[i + tau]; s += x * x; }
+    d[tau] = s;
+  }
+  // cumulative mean normalized difference
+  const cm = new Float32Array(tauMax + 2);
+  cm[0] = 1;
+  let run = 0;
+  for (let tau = 1; tau <= tauMax + 1; tau++) { run += d[tau]; cm[tau] = run ? (d[tau] * tau) / run : 1; }
+  // first dip under the threshold, then walk to its bottom
+  const TH = 0.12;
+  let tau = -1;
+  for (let t = tauMin; t <= tauMax; t++) {
+    if (cm[t] < TH) { while (t + 1 <= tauMax && cm[t + 1] < cm[t]) t++; tau = t; break; }
+  }
+  if (tau < 0) {
+    let best = Infinity, bt = -1;
+    for (let t = tauMin; t <= tauMax; t++) if (cm[t] < best) { best = cm[t]; bt = t; }
+    if (best > 0.35) return { freq: 0, clarity: 0, rms };
+    tau = bt;
+  }
+  // guard against half-period picks (strong 2nd harmonic, beating doubled strings)
+  const t2 = tau * 2;
+  if (t2 <= tauMax && cm[t2] < cm[tau] * 0.5) {
+    tau = t2;
+    while (tau + 1 <= tauMax && cm[tau + 1] < cm[tau]) tau++;
+    while (tau - 1 > tauMin && cm[tau - 1] < cm[tau]) tau--;
+  }
+  // parabolic interpolation around the dip
+  const a = cm[tau - 1], b = cm[tau], c = cm[tau + 1];
+  const den = a - 2 * b + c;
+  const shift = den ? Math.max(-1, Math.min(1, (0.5 * (a - c)) / den)) : 0;
+  return { freq: sr / (tau + shift), clarity: Math.max(0, 1 - b), rms };
+}
+/** Nearest MIDI note and how far off it is, in cents. */
+function freqToNote(f) {
+  const m = 69 + 12 * Math.log2(f / 440);
+  const n = Math.round(m);
+  return { midi: n, cents: Math.round((m - n) * 100) };
+}
+
+/* =====================================================================
+   12. PLAY ON YOUR MANDOLIN (microphone)
+   Listens through the mic, runs YIN on each animation frame, and only
+   accepts a note once the same pitch has been heard for several frames
+   in a row. A sustained note counts once; it must stop or change before
+   it can count again.
+   ===================================================================== */
+const MIC_STABLE = 3, MIC_CLARITY = 0.88, MIC_RANGE = [50, 98];
+const MIC_GATES = { low: 0.01, med: 0.004, high: 0.0015 };   // minimum RMS level per sensitivity
+const MIC_ROUND = 10;
+const MIC = { ignoreUntil: 0, on: false, stream: null, src: null, an: null, buf: null, raf: null, last: null, run: 0, fired: false, heard: null, level: 0 };
+const mc = {
+  mode: null, pc: null, list: [], idx: 0, remaining: new Set(), foundMidis: [], wrong: 0,
+  start: 0, elapsed: 0, running: false, done: false, raf: null, lastPc: null, roundLen: MIC_ROUND,
+};
+
+/* ---------- microphone ---------- */
+async function micStart() {
+  if (MIC.on) return true;
+  const fail = (msg) => { setMicStatus("bad", msg); return false; };
+  if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
+    return fail("The microphone needs a secure page: open the app from its https:// GitHub Pages address.");
+  const ctx = Sound.ensure();
+  if (!ctx) return fail("This browser doesn't support web audio.");
+  setMicStatus("warn", "Waiting for permission… allow the microphone when your browser asks.");
+  try {
+    MIC.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  } catch (e) {
+    return fail(e && e.name === "NotAllowedError"
+      ? "Microphone blocked. Allow it for this site in your browser's settings, then try again."
+      : e && e.name === "NotFoundError" ? "No microphone found. Plug one in or check your device's sound settings."
+      : "Couldn't open a microphone" + (e && e.name ? ` (${e.name})` : "") + ".");
+  }
+  if (ctx.state === "suspended") await ctx.resume();
+  MIC.src = ctx.createMediaStreamSource(MIC.stream);
+  MIC.an = ctx.createAnalyser();
+  MIC.an.fftSize = 2048;
+  MIC.src.connect(MIC.an);          // analysis only: never routed to the speakers
+  MIC.buf = new Float32Array(MIC.an.fftSize);
+  MIC.on = true; MIC.last = null; MIC.run = 0; MIC.fired = false;
+  setMicStatus("ok", "Listening. Pluck a string to check.");
+  micLoop();
+  updateMicButtons();
+  return true;
+}
+function micStop() {
+  if (MIC.raf) cancelAnimationFrame(MIC.raf);
+  MIC.raf = null;
+  if (MIC.stream) MIC.stream.getTracks().forEach((t) => t.stop());
+  if (MIC.src) { try { MIC.src.disconnect(); } catch (e) {} }
+  MIC.stream = MIC.src = MIC.an = null;
+  if (MIC.on) { MIC.on = false; setMicStatus("", "Microphone off."); updateMicButtons(); }
+  if (mc.running) { mc.running = false; if (mc.raf) cancelAnimationFrame(mc.raf); }
+}
+function setMicStatus(kind, text) {
+  document.querySelectorAll("[data-mic-status]").forEach((el) => { el.textContent = text; });
+  document.querySelectorAll("[data-mic-led]").forEach((el) => { el.className = "led" + (kind === "ok" ? " ok" : kind === "bad" ? " on" : kind === "warn" ? " amber" : ""); });
+}
+function updateMicButtons() {
+  $("mcEnable").textContent = MIC.on ? "Microphone on" : "Enable microphone";
+  $("mcEnable").disabled = MIC.on;
+  document.querySelectorAll("[data-needs-mic]").forEach((b) => (b.disabled = !MIC.on));
+  $("mcNeedMic").hidden = MIC.on;
+}
+
+/** One analysis frame per animation frame. */
+function micLoop() {
+  if (!MIC.on) return;
+  MIC.an.getFloatTimeDomainData(MIC.buf);
+  const r = detectPitch(MIC.buf, MIC.an.context.sampleRate);
+  MIC.level = r.rms;
+  const gate = MIC_GATES[state.settings.micSens] || MIC_GATES.med;
+  let note = null;
+  if (r.freq && r.clarity >= MIC_CLARITY && r.rms >= gate) {
+    const n = freqToNote(r.freq);
+    if (n.midi >= MIC_RANGE[0] && n.midi <= MIC_RANGE[1]) note = n;
+  }
+  if (note) {
+    if (note.midi === MIC.last) MIC.run++;
+    else { MIC.last = note.midi; MIC.run = 1; MIC.fired = false; }
+    if (MIC.run >= MIC_STABLE) {
+      MIC.heard = note;
+      if (!MIC.fired) { MIC.fired = true; if (performance.now() >= MIC.ignoreUntil) onMicNote(note.midi, note.cents); }
+    }
+  } else {
+    MIC.run = 0; MIC.last = null; MIC.fired = false;
+    if (MIC.heard && r.rms < gate) MIC.heard = null;
+  }
+  renderTuner(r.rms, gate);
+  MIC.raf = requestAnimationFrame(micLoop);
+}
+
+/** Live readouts (one on the setup screen, a compact one while playing). */
+function renderTuner(rms, gate) {
+  const db = (x) => Math.max(0, Math.min(1, (20 * Math.log10(Math.max(x, 1e-6)) + 60) / 54));
+  const h = MIC.heard;
+  document.querySelectorAll(".tuner").forEach((t) => {
+    t.querySelector("[data-t=level]").style.width = (db(rms) * 100).toFixed(1) + "%";
+    t.querySelector("[data-t=gate]").style.left = (db(gate) * 100).toFixed(1) + "%";
+    t.querySelector("[data-t=note]").textContent = h ? noteShort(h.midi % 12) : "–";
+    t.querySelector("[data-t=pitch]").textContent = h ? `${pitchName(h.midi)} · ${h.cents > 0 ? "+" : ""}${h.cents}¢` : "listening";
+    const needle = t.querySelector("[data-t=needle]");
+    needle.style.left = (50 + (h ? h.cents : 0)) + "%";
+    needle.className = "needle" + (!h ? " idle" : Math.abs(h.cents) <= 10 ? " good" : Math.abs(h.cents) <= 25 ? " near" : " off");
+  });
+}
+
+/* ---------- setup screen ---------- */
+function openMic() {
+  show("mic");
+  $("mcSetup").hidden = false;
+  $("mcPlay").hidden = true;
+  const b = state.mic.every;
+  $("mcPick").innerHTML = PC_NAMES.map((n, pc) =>
+    `<button class="choice" data-pc="${pc}" data-needs-mic>${n.map(pretty).join("<br>")}<small>${b[pc] !== undefined ? fmtTime(b[pc]) : "no time"}</small></button>`).join("");
+  $("mcNoteBest").textContent = state.mic.noteBest ? `Best: ${fmtTime(state.mic.noteBest)}` : "No record yet";
+  const recs = Object.keys(b).length;
+  $("mcEveryBest").textContent = recs ? `Records ${recs}/12` : "No records yet";
+  document.querySelectorAll("#mcSens button").forEach((x) => x.classList.toggle("on", x.dataset.v === (state.settings.micSens || "med")));
+  updateMicButtons();
+  if (!MIC.on) setMicStatus("", "Microphone off.");
+}
+
+/* ---------- rounds ---------- */
+/** Every MIDI pitch of a pitch class that the neck can play (frets 0–15). */
+function micPitchesFor(pc) {
+  const out = [];
+  for (let m = STRINGS[0].midi; m <= STRINGS[3].midi + MAX_FRET; m++) if (m % 12 === pc) out.push(m);
+  return out;
+}
+function positionsOfMidi(m) {
+  const out = [];
+  for (let s = 0; s < 4; s++) { const f = m - STRINGS[s].midi; if (f >= 0 && f <= MAX_FRET) out.push({ s, f }); }
+  return out;
+}
+
+function startMic(mode, pc) {
+  if (!MIC.on) return openMic();
+  mc.mode = mode;
+  $("mcSetup").hidden = true;
+  $("mcPlay").hidden = false;
+  if (mode === "note") {
+    mc.list = [];
+    while (mc.list.length < mc.roundLen) { const p = randomPc(mc.list[mc.list.length - 1]); mc.list.push(p); }
+    mc.idx = 0;
+    mc.pc = mc.list[0];
+    $("mcLeds").innerHTML = mc.list.map(() => '<span class="led"></span>').join("");
+  } else {
+    mc.pc = mode === "every-random" ? randomPc(mc.lastPc) : pc;
+    mc.lastPc = mc.pc;
+    mc.remaining = new Set(micPitchesFor(mc.pc));
+    mc.foundMidis = [];
+    $("mcLeds").innerHTML = [...mc.remaining].map(() => '<span class="led"></span>').join("");
+  }
+  mc.wrong = 0; mc.done = false; mc.elapsed = 0; mc.lastOk = null;
+  $("mcNext").hidden = true;
+  $("mcTime").classList.add("running");
+  // a note that is already ringing must not count for the new round
+  MIC.fired = true;
+  mc.start = performance.now();
+  mc.running = true;
+  showMicPrompt();
+  renderMicBoard();
+  micTick();
+}
+function showMicPrompt() {
+  if (mc.mode === "note") {
+    $("mcMode").textContent = `Play a note · ${mc.idx + 1} of ${mc.list.length}`;
+    $("mcTitle").textContent = "Play " + aOrAn(mc.pc) + " " + noteName(mc.pc);
+    setFb("mc", "", `Play ${noteName(mc.pc)} anywhere on the neck`, "Any string, any octave");
+  } else {
+    const n = micPitchesFor(mc.pc).length;
+    $("mcMode").textContent = mc.mode === "every-pick" ? "Play every note · practice" : "Play every note · random";
+    $("mcTitle").textContent = "Play every " + noteName(mc.pc);
+    setFb("mc", "", `Play ${noteName(mc.pc)} in all ${n} octaves the neck has`, micPitchesFor(mc.pc).map(pitchName).join(" · ") + " · one string each is enough");
+  }
+}
+const aOrAn = (pc) => (["A", "E", "F"].includes(PC_NAMES[pc][0][0]) ? "an" : "a");
+
+function micTick() {
+  const t = mc.running ? (performance.now() - mc.start) / 1000 : mc.elapsed;
+  $("mcTime").textContent = fmtTime(t);
+  $("mcProg").textContent = mc.mode === "note" ? `${mc.idx}/${mc.list.length}` : `${mc.foundMidis.length}/${micPitchesFor(mc.pc).length}`;
+  $("mcWrong").textContent = String(mc.wrong);
+  const best = mc.mode === "note" ? state.mic.noteBest : state.mic.every[mc.pc];
+  $("mcBestLabel").textContent = mc.mode === "note" ? `Best · ${mc.list.length} notes` : "Best · " + noteShort(mc.pc);
+  $("mcBest").textContent = best ? fmtTime(best) : "—";
+  if (mc.running) mc.raf = requestAnimationFrame(micTick);
+}
+
+/** Board: light every place the accepted pitches can be played. */
+function renderMicBoard(flashMidi) {
+  const markers = [];
+  const lit = mc.mode === "note" ? (mc.lastOk !== undefined && mc.lastOk !== null ? [mc.lastOk] : []) : mc.foundMidis;
+  for (const m of lit) for (const p of positionsOfMidi(m)) markers.push({ s: p.s, f: p.f, label: pretty(PC_NAMES[m % 12][0]), tone: "" });
+  if (flashMidi !== undefined) for (const p of positionsOfMidi(flashMidi)) markers.push({ s: p.s, f: p.f, label: pretty(PC_NAMES[flashMidi % 12][0]), tone: "root" });
+  renderBoard($("mcBoard"), { markers });
+}
+
+/** Soft high click for each correct note: above the detector's range, so it isn't heard as a note. */
+function micBlip() {
+  if (!Sound.enabled()) return;
+  const ctx = Sound.ctx, t = ctx.currentTime + 0.01;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.frequency.value = 2900;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.12, t + 0.005);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+  o.connect(g).connect(Sound.master);
+  o.start(t); o.stop(t + 0.1);
+}
+
+/** A newly stable note from the microphone. */
+function onMicNote(midi) {
+  if (currentView !== "mic" || !mc.running) return;
+  const pc = midi % 12;
+  if (mc.mode === "note") {
+    if (pc === mc.pc) {
+      mc.lastOk = midi;
+      $("mcLeds").children[mc.idx].classList.add("ok");
+      mc.idx++;
+      micBlip();
+      if (mc.idx >= mc.list.length) return finishMic();
+      mc.pc = mc.list[mc.idx];
+      renderMicBoard();
+      showMicPrompt();
+      setFb("mc", "ok", `Got it · ${pitchName(midi)}. Now ${noteName(mc.pc)}`, "The board shows everywhere you could have played the last one");
+    } else {
+      mc.wrong++;
+      setFb("mc", "bad", `Heard ${noteName(pc)} (${pitchName(midi)})`, `Looking for ${noteName(mc.pc)}`);
+      renderMicBoard(midi);
+    }
+    return;
+  }
+  // play every
+  if (pc !== mc.pc) {
+    mc.wrong++;
+    setFb("mc", "bad", `Heard ${noteName(pc)} (${pitchName(midi)})`, `Looking for every ${noteName(mc.pc)}: ${mc.remaining.size} to go`);
+    renderMicBoard(midi);
+    return;
+  }
+  if (!mc.remaining.has(midi)) {
+    setFb("mc", "warn", `Already got ${pitchName(midi)}`, `Try another octave: ${mc.remaining.size} to go`);
+    return;
+  }
+  mc.remaining.delete(midi);
+  mc.foundMidis.push(midi);
+  $("mcLeds").children[mc.foundMidis.length - 1].classList.add("ok");
+  micBlip();
+  renderMicBoard();
+  if (!mc.remaining.size) return finishMic();
+  const where = positionsOfMidi(midi).map((p) => `${STRINGS[p.s].name}${p.f}`).join(" = ");
+  setFb("mc", "ok", `Got ${pitchName(midi)} · ${mc.remaining.size} to go`, `Same pitch at ${where}`);
+}
+
+function finishMic() {
+  mc.elapsed = (performance.now() - mc.start) / 1000;
+  mc.running = false; mc.done = true;
+  if (mc.raf) cancelAnimationFrame(mc.raf);
+  $("mcTime").classList.remove("running");
+  micTick();
+  const t = Math.round(mc.elapsed * 10) / 10;
+  state.mic.plays = (state.mic.plays || 0) + 1;
+  let pb;
+  if (mc.mode === "note") {
+    pb = !state.mic.noteBest || t < state.mic.noteBest;
+    if (pb && mc.list.length === MIC_ROUND) state.mic.noteBest = t;
+    if (mc.list.length !== MIC_ROUND) pb = false;
+    renderMicBoard();
+  } else {
+    const prev = state.mic.every[mc.pc];
+    pb = prev === undefined || t < prev;
+    if (pb) state.mic.every[mc.pc] = t;
+  }
+  saveState();
+  micTick();
+  // the app's own chord would be picked up by the mic: ignore input while it rings
+  MIC.fired = true;
+  MIC.ignoreUntil = performance.now() + 1800;
+  Sound.chord(60 + (mc.mode === "note" ? mc.list[mc.list.length - 1] : mc.pc));
+  const prev = mc.mode === "note" ? state.mic.noteBest : state.mic.every[mc.pc];
+  setFb("mc", "ok", `Complete · ${fmtTime(t)}${pb ? " · ★ Personal best!" : ""}`,
+    `${mc.wrong} wrong note${mc.wrong === 1 ? "" : "s"}` + (pb || !prev ? "" : ` · best ${fmtTime(prev)}`));
+  $("mcNext").textContent = mc.mode === "note" ? "New round ▸" : mc.mode === "every-pick" ? "Try again ▸" : "Next note ▸";
+  $("mcNext").hidden = false;
+}
+function micNext() {
+  if (mc.mode === "note") startMic("note");
+  else if (mc.mode === "every-pick") startMic("every-pick", mc.pc);
+  else startMic("every-random");
+}
+
 function barCol(label, c, t) {
   const acc = t ? c / t : null;
   const h = acc === null ? 2 : Math.max(4, acc * 100);
@@ -3043,6 +3529,8 @@ function rerenderCurrent() {
     renderLessonBoard();
   } else if (currentView === "squiz") {
     renderSq();
+  } else if (currentView === "mic" && !$("mcPlay").hidden) {
+    renderMicBoard();
   } else if (currentView === "find" && fd.pc !== null && !$("fdPlay").hidden) {
     renderFind();
   } else if (currentView === "flash" && flash.deck.length) {
@@ -3086,6 +3574,21 @@ function init() {
   $("gmRandom").onclick = () => startFind("random");
   $("gmRun").onclick = () => startFind("run");
   $("gmPick").onclick = openFindSetup;
+
+  // play on your mandolin
+  $("gmMic").onclick = openMic;
+  $("mcEnable").onclick = micStart;
+  $("mcSens").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    state.settings.micSens = b.dataset.v; saveState();
+    document.querySelectorAll("#mcSens button").forEach((x) => x.classList.toggle("on", x === b));
+  });
+  $("mcGoNote").onclick = () => startMic("note");
+  $("mcGoEvery").onclick = () => startMic("every-random");
+  $("mcPick").addEventListener("click", (e) => { const b = e.target.closest(".choice"); if (b && !b.disabled) startMic("every-pick", Number(b.dataset.pc)); });
+  $("mcQuit").onclick = () => { mc.running = false; openMic(); };
+  $("mcRestart").onclick = () => (mc.mode === "every-pick" ? startMic("every-pick", mc.pc) : startMic(mc.mode === "note" ? "note" : "every-random"));
+  $("mcNext").onclick = micNext;
 
   // find every note
   $("fdGoRandom").onclick = () => startFind("random");
@@ -3190,6 +3693,8 @@ function init() {
       else if (e.key === "r" || e.key === "R" || e.key === "p" || e.key === "P") lessonPlay();
     } else if (currentView === "flash") {
       if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!flash.revealed) flashReveal(); }
+    } else if (currentView === "mic") {
+      if (e.key === "Enter" && mc.done && !$("mcNext").hidden) { e.preventDefault(); micNext(); }
     } else if (currentView === "find") {
       if (e.key === "Enter" && fd.done && !$("fdNext").hidden) { e.preventDefault(); findNext(); }
     }
@@ -3216,7 +3721,7 @@ function init() {
 window.MFT = {
   parseAnswer, judge, pcOf, midiOf, noteName, hintFor, synthPluck, LEVELS,
   scaleNames, keyAccidentals, homeRun, scaleRun, placements, SCALE_LEVELS, KEY_ORDER, naturalPositions,
-  findTargets, get fd() { return fd; },
+  findTargets, get fd() { return fd; }, detectPitch, freqToNote, micPitchesFor, get mc() { return mc; }, get MIC() { return MIC; },
   get state() { return state; }, get sq() { return sq; },
 };
 
